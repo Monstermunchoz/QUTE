@@ -123,7 +123,7 @@ export function ProfilPage({ id }: { id: string }) {
                 <div className="muted" style={{ fontSize: 13, marginTop: 3 }}>Photos, albums privés, messages</div>
               </div>
             </div>
-            <button className="btn btn-primary btn-block" style={{ marginTop: 14 }} onClick={() => open({ kind: 'premium' })}>Devenir membre Privé</button>
+            <button className="btn btn-primary btn-block" style={{ marginTop: 14 }} onClick={() => open({ kind: 'premium' })}>Voir les abonnements</button>
           </div>
         ) : (
           <div className="row" style={{ gap: 10 }}>

@@ -13,6 +13,7 @@ import { Charte, Confidentialite, Lexique, Panique, Premium } from './screens/Pa
 import { ProfilPage } from './screens/ProfilPage'
 import { MonProfilPage } from './screens/MonProfil'
 import { Soirees } from './screens/Soirees'
+import { Boutique } from './screens/Boutique'
 import { SignalerSheet } from './screens/SignalerSheet'
 import { SoireeSheet } from './screens/SoireeSheet'
 import { useApp, type Overlay, type Tab } from './store/useApp'
@@ -44,6 +45,7 @@ function OverlayView({ o }: { o: Overlay }) {
     case 'signaler': return <SignalerSheet id={o.id} />
     case 'premium': return <Premium />
     case 'lexique': return <Lexique />
+    case 'boutique': return <Boutique />
     case 'charte': return <Charte />
     case 'monprofil': return <MonProfilPage />
     case 'confidentialite': return <Confidentialite />

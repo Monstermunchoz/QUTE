@@ -6,6 +6,8 @@ import { Logo } from '../components/Logo'
 import { Fraise } from '../components/icons'
 import { LEXIQUE, type Terme } from '../data/lexique'
 import { useApp } from '../store/useApp'
+import { DUREES, ESSAI_JOURS, INCLUS, LIBELLE_DUREE, OFFRES, tarif, type Duree, type Plan } from '../offres'
+import { paiementOuvert, sAbonner } from '../paiement'
 
 function Entete({ titre, sur }: { titre: string; sur?: string }) {
   return (
@@ -18,44 +20,72 @@ function Entete({ titre, sur }: { titre: string; sur?: string }) {
 }
 
 /* ——— Abonnement ——— */
-const FORMULES = [
-  { id: '1m', duree: '1 mois', prix: '19,99 €', detail: 'Sans engagement' },
-  { id: '3m', duree: '3 mois', prix: '15 €', detail: 'Facturé 44,99 € tous les 3 mois', populaire: true },
-  { id: '12m', duree: '12 mois', prix: '10 €', detail: 'Facturé 119,99 € par an' },
-]
-
 export function Premium() {
-  const { setPremium, notify } = useApp()
-  const [f, setF] = useState('3m')
+  const { setPremium, notify, formule } = useApp()
+  const [plan, setPlan] = useState<Plan>(formule === 'qute' ? 'plus' : 'qute')
+  const [duree, setDuree] = useState<Duree>('3m')
+  const [attente, setAttente] = useState(false)
+  const liste = plan === 'plus' ? [`Tout ${OFFRES.qute.complet}, et en plus :`, ...INCLUS.plus] : INCLUS.qute
+
+  const continuer = async () => {
+    setAttente(true)
+    const r = await sAbonner(plan, duree, 'demo')
+    setAttente(false)
+    if (r.statut === 'redirection') { window.open(r.url, '_blank', 'noopener'); return }
+    if (r.statut === 'indisponible') { notify(r.raison); return }
+    setPremium(true, plan)
+    notify(`Bienvenue dans ${OFFRES[plan].complet}`)
+    history.back()
+  }
+
   return (
-    <Page label="QUTE Privé">
+    <Page label={OFFRES[plan].complet}>
       <div className="scroll" style={{ paddingBottom: 30 }}>
-        <div style={{ position: 'relative', padding: 'calc(var(--safe-t) + 14px) 20px 28px', background: 'radial-gradient(120% 90% at 80% 0%, #6d0d20 0%, #2a0b12 45%, var(--bg) 100%)', color: '#f6ede8' }}>
+        <div style={{ position: 'relative', padding: 'calc(var(--safe-t) + 14px) 20px 26px', background: 'radial-gradient(120% 90% at 80% 0%, #6d0d20 0%, #2a0b12 45%, var(--bg) 100%)', color: '#f6ede8' }}>
           <button className="icon-btn" aria-label="Fermer" onClick={() => history.back()}><X size={20} /></button>
-          <div style={{ marginTop: 26 }}><Logo size={13} color="#f6ede8" /></div>
-          <h1 className="display" style={{ fontSize: 40, marginTop: 14 }}>Voyez tout.<br />Osez tout.</h1>
-          <p style={{ marginTop: 12, opacity: 0.8, fontSize: 15 }}>L'accès complet au réseau libertin, en toute discrétion.</p>
+          <div style={{ marginTop: 22 }}><Logo size={13} color="#f6ede8" /></div>
+          <h1 className="display" style={{ fontSize: 38, marginTop: 14 }}>Voyez tout.<br />Osez tout.</h1>
+          <p style={{ marginTop: 10, opacity: 0.8, fontSize: 15 }}>Pas de version gratuite : seulement des libertins qui s'engagent. Un seul abonnement pour un couple.</p>
         </div>
-        <ul className="pad" style={{ listStyle: 'none', margin: '8px 0 0', display: 'flex', flexDirection: 'column', gap: 14 }}>
-          {['Un seul abonnement pour les deux partenaires d\u2019un couple', 'Profils et photos en clair', 'Messages illimités et albums privés', 'Qui sera au club ce soir', 'Tartes aux fraises illimitées', 'Compte couple partagé, validation à deux', 'Mode fantôme : n’apparaissez qu’à vos matchs'].map((t) => (
-            <li key={t} className="row" style={{ gap: 12, fontWeight: 550 }}><span style={{ width: 24, height: 24, borderRadius: 12, background: 'rgba(196,30,58,.18)', display: 'grid', placeItems: 'center', flex: 'none' }}><Check size={14} color="var(--velours-hi)" /></span>{t}</li>
+
+        <div role="radiogroup" aria-label="Formule" className="pad" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8, marginTop: 6 }}>
+          {(['qute', 'plus'] as Plan[]).map((p) => (
+            <button key={p} role="radio" aria-checked={plan === p} onClick={() => setPlan(p)} className="card"
+              style={{ padding: '12px 14px', textAlign: 'left', borderColor: plan === p ? 'var(--velours-hi)' : undefined, borderWidth: plan === p ? 1.5 : 1, background: plan === p ? 'rgba(196,30,58,.1)' : undefined }}>
+              <span style={{ display: 'block', fontWeight: 800, fontSize: 16 }}>{OFFRES[p].nom}</span>
+              <span className="muted" style={{ display: 'block', fontSize: 12.5, marginTop: 2 }}>{OFFRES[p].titre}</span>
+            </button>
+          ))}
+        </div>
+        <p className="muted pad" style={{ fontSize: 13.5, marginTop: 10 }}>{OFFRES[plan].pour}</p>
+
+        <ul className="pad" style={{ listStyle: 'none', margin: '14px 0 0', display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {liste.map((t, i) => (
+            <li key={t} className="row" style={{ gap: 12, fontWeight: plan === 'plus' && i === 0 ? 750 : 550, alignItems: 'flex-start' }}>
+              {!(plan === 'plus' && i === 0) && <span style={{ width: 24, height: 24, borderRadius: 12, background: 'rgba(196,30,58,.18)', display: 'grid', placeItems: 'center', flex: 'none' }}><Check size={14} color="var(--velours-hi)" /></span>}
+              {t}
+            </li>
           ))}
         </ul>
-        <div role="radiogroup" aria-label="Formule" className="pad" style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 26 }}>
-          {FORMULES.map((x) => {
-            const on = f === x.id
+
+        <div role="radiogroup" aria-label="Durée" className="pad" style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 24 }}>
+          {DUREES.map((d) => {
+            const on = duree === d
+            const t = tarif(plan, d)
             return (
-              <button key={x.id} role="radio" aria-checked={on} onClick={() => setF(x.id)} className="card row" style={{ position: 'relative', padding: '16px 18px', textAlign: 'left', borderColor: on ? 'var(--velours-hi)' : undefined, borderWidth: on ? 1.5 : 1, background: on ? 'rgba(196,30,58,.1)' : undefined, transition: 'all .2s' }}>
-                <span style={{ flex: 1 }}><span style={{ display: 'block', fontWeight: 700, fontSize: 16 }}>{x.duree}</span><span className="muted" style={{ fontSize: 13 }}>{x.detail}</span></span>
-                <span style={{ fontWeight: 700 }}>{x.prix}<span className="muted" style={{ fontWeight: 500, fontSize: 12 }}> /mois</span></span>
-                {x.populaire && <span style={{ position: 'absolute', top: -11, right: 16, height: 22, padding: '0 10px', borderRadius: 11, background: 'var(--velours)', color: '#fff', fontSize: 11, fontWeight: 700, display: 'flex', alignItems: 'center' }}>Le plus choisi</span>}
+              <button key={d} role="radio" aria-checked={on} onClick={() => setDuree(d)} className="card row" style={{ position: 'relative', padding: '15px 18px', textAlign: 'left', gap: 12, borderColor: on ? 'var(--velours-hi)' : undefined, borderWidth: on ? 1.5 : 1, background: on ? 'rgba(196,30,58,.1)' : undefined, transition: 'all .2s' }}>
+                <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: 'block', fontWeight: 700, fontSize: 16 }}>{LIBELLE_DUREE[d]}</span><span className="muted" style={{ fontSize: 13 }}>{t.facture}</span></span>
+                <span style={{ fontWeight: 700, whiteSpace: 'nowrap' }}>{t.mois}<span className="muted" style={{ fontWeight: 500, fontSize: 12 }}> /mois</span></span>
+                {d === '3m' && <span style={{ position: 'absolute', top: -11, right: 16, height: 22, padding: '0 10px', borderRadius: 11, background: 'var(--velours)', color: '#fff', fontSize: 11, fontWeight: 700, display: 'flex', alignItems: 'center' }}>Le plus choisi</span>}
               </button>
             )
           })}
         </div>
+
         <div className="pad" style={{ marginTop: 22 }}>
-          <button className="btn btn-primary btn-block" onClick={() => { setPremium(true); notify('Bienvenue chez les membres Privé'); history.back() }}>Continuer</button>
-          <p className="faint" style={{ fontSize: 12, textAlign: 'center', marginTop: 12 }}>7 jours offerts. Démo : aucun paiement n'est effectué. Libellé neutre sur le relevé, résiliable à tout moment.</p>
+          {!paiementOuvert && <p style={{ textAlign: 'center', fontWeight: 650, fontSize: 14, marginBottom: 12 }}>Le paiement arrive bientôt.</p>}
+          <button className="btn btn-primary btn-block" disabled={attente} onClick={continuer}>{paiementOuvert ? `Choisir ${OFFRES[plan].nom}` : `Essayer ${OFFRES[plan].nom} en démo`}</button>
+          <p className="faint" style={{ fontSize: 12, textAlign: 'center', marginTop: 12 }}>{ESSAI_JOURS} jours offerts. {paiementOuvert ? '' : 'Démo : aucun paiement n’est effectué. '}Libellé neutre sur le relevé, résiliable à tout moment.</p>
         </div>
       </div>
     </Page>

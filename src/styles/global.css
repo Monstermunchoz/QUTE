@@ -248,3 +248,4 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 a.btn { text-decoration: none; }
 .couche { position: absolute; inset: 0; pointer-events: none; }
 .couche > * { pointer-events: auto; }
+.tourne { animation: tourne 0.9s linear infinite; } @keyframes tourne { to { transform: rotate(360deg); } }

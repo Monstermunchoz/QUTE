@@ -7,6 +7,8 @@ const pagesBlog = (readdirSync(resolve(__dirname, 'blog'), { recursive: true }) 
   .filter((f) => f.endsWith('index.html'))
   .map((f) => resolve(__dirname, 'blog', f))
 const entreesBlog = Object.fromEntries(pagesBlog.map((p) => [relative(__dirname, p).replace(/\/index\.html$/, '').replace(/\//g, '-'), p]))
+// Pages légales générées par scripts/legal.py
+const entreesLegales = Object.fromEntries(['mentions-legales', 'confidentialite', 'charte-du-consentement', 'cgu'].map((s) => [s, resolve(__dirname, s, 'index.html')]))
 import react from '@vitejs/plugin-react'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -44,7 +46,8 @@ export default defineConfig(({ mode }) => ({
             cleanupOutdatedCaches: true,
             runtimeCaching: [
               {
-                urlPattern: ({ request }) => request.mode === 'navigate',
+                // Les liens /api (redirections vers les marchands, admin) ne passent jamais par le cache.
+                urlPattern: ({ request, url }) => request.mode === 'navigate' && !url.pathname.startsWith('/api/') && !url.pathname.startsWith('/admin'),
                 handler: 'NetworkFirst',
                 options: { cacheName: 'pages', networkTimeoutSeconds: 4 },
               },
@@ -57,7 +60,7 @@ export default defineConfig(({ mode }) => ({
     cssCodeSplit: mode !== 'single',
     outDir: mode === 'single' ? 'dist-single' : 'dist',
     rollupOptions: {
-      input: mode === 'single' ? resolve(__dirname, 'app/index.html') : { accueil: resolve(__dirname, 'index.html'), app: resolve(__dirname, 'app/index.html'), boutique: resolve(__dirname, 'boutique/index.html'), ...entreesBlog },
+      input: mode === 'single' ? resolve(__dirname, 'app/index.html') : { accueil: resolve(__dirname, 'index.html'), app: resolve(__dirname, 'app/index.html'), boutique: resolve(__dirname, 'boutique/index.html'), admin: resolve(__dirname, 'admin/index.html'), ...entreesLegales, ...entreesBlog },
     },
   },
 }))

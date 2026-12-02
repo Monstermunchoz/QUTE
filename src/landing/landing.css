@@ -529,3 +529,19 @@ details p { color: var(--muted); padding: 0 60px 26px 4px; animation: deplie 0.4
 .ap-tabs .on { color: var(--red-hi); }
 .plan-badge { white-space: nowrap; }
 .carte-note { margin-top: 12px; font-size: 14.5px; }
+
+/* Catalogue partenaire */
+.cat-voir { text-decoration: none; color: var(--text); border-color: rgba(217, 41, 74, 0.5); }
+.mention-affil { margin-top: 18px; font-size: 13px; color: var(--muted); text-align: center; }
+.rayon { margin-top: 56px; scroll-margin-top: 90px; }
+.produits { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; margin-top: 20px; }
+.produit { display: flex; flex-direction: column; border-radius: 26px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); }
+.produit-photo { aspect-ratio: 4 / 5; background: #1b1215; }
+.produit-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.produit-infos { display: flex; flex-direction: column; flex: 1; padding: 16px 16px 18px; text-align: left; }
+.produit-marque { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--rose); }
+.produit-nom { margin-top: 6px; font-size: 16px; font-weight: 700; line-height: 1.3; }
+.produit-prix { margin-top: 8px; font-size: 17px; font-weight: 800; }
+.produit-cta { margin-top: auto; width: 100%; height: auto; min-height: 46px; padding: 10px 12px; font-size: 14.5px; line-height: 1.2; white-space: normal; text-align: center; text-decoration: none; }
+.produit-infos .produit-prix + .produit-cta { margin-top: 14px; }
+@media (max-width: 680px) { .produits { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .produit { border-radius: 20px; } .produit-infos { padding: 12px; } .produit-nom { font-size: 14px; } .produit-cta { font-size: 13px; padding: 9px 8px; } }

@@ -1,0 +1,46 @@
+titre: Conditions générales d'utilisation et de vente
+description: Conditions d'utilisation de QUTE et conditions de vente des abonnements QUTE · L'Essentiel et QUTE+ · Le Cercle.
+---
+## 1. Objet
+
+Les présentes conditions régissent l'utilisation du site qute.fr et de l'application QUTE, éditée par [Raison sociale], ainsi que la vente des abonnements.
+
+## 2. Accès au service
+
+- QUTE est réservé aux personnes **majeures**. L'inscription comprend une vérification d'âge par un prestataire tiers.
+- Un compte peut être individuel ou partagé par un couple : chaque partenaire doit être majeur et consentir à l'inscription.
+- Vous vous engagez à fournir des informations sincères et à respecter la [Charte du consentement](/charte-du-consentement/).
+
+## 3. Abonnements
+
+{{TARIFS}}
+
+- Les prix sont en euros, toutes taxes comprises. Un seul abonnement couvre les deux partenaires d'un couple.
+- **Essai** : {{ESSAI}} jours offerts à la première souscription. Sans résiliation avant la fin de l'essai, le premier prélèvement a lieu automatiquement.
+- **Reconduction** : l'abonnement est reconduit pour la même durée, au tarif en vigueur. Nous vous prévenons par e-mail avant chaque échéance d'un abonnement de 3 ou 12 mois.
+- **Résiliation** : à tout moment depuis l'application (Moi, Abonnement) ou l'espace client du prestataire de paiement. Elle prend effet à la fin de la période en cours.
+- **Paiement** : réalisé sur la page sécurisée d'un prestataire de paiement agréé. Le libellé sur votre relevé est neutre.
+
+## 4. Droit de rétractation
+
+Vous disposez de 14 jours à compter de la souscription pour vous rétracter. En demandant l'accès immédiat au service, vous acceptez qu'il commence avant la fin de ce délai : en cas de rétractation, seul le montant correspondant à la période déjà utilisée reste dû (article L221-25 du Code de la consommation).
+
+## 5. Comportement et modération
+
+Sont interdits : faux profils, usurpation d'identité, contenus impliquant des mineurs, contenus non consentis, harcèlement, prostitution ou demande d'argent, diffusion de captures. QUTE peut suspendre ou supprimer un compte qui enfreint ces règles, sans remboursement de la période en cours en cas de manquement grave.
+
+## 6. Boutique partenaire
+
+Les produits de la boutique sont vendus par des marchands tiers, sur leur propre site et selon leurs conditions. QUTE n'est pas vendeur et peut percevoir une commission, sans surcoût pour vous. Les codes promo réservés aux abonnés QUTE+ sont fournis par les marchands et peuvent être retirés par eux.
+
+## 7. Responsabilité
+
+QUTE met en relation des adultes et n'est pas partie aux rencontres. Les informations sur les lieux et soirées proviennent de sources publiques et peuvent changer : vérifiez-les auprès de l'établissement.
+
+## 8. Données personnelles
+
+Voir la [politique de confidentialité](/confidentialite/).
+
+## 9. Médiation et droit applicable
+
+En cas de litige, contactez d'abord contact@qute.fr. Vous pouvez ensuite saisir gratuitement le médiateur de la consommation : [nom et coordonnées du médiateur]. Droit français applicable.

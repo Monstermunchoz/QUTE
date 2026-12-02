@@ -1,5 +1,7 @@
 import './landing.css'
 import qrcode from 'qrcode-generator'
+import { INCLUS, LIBELLE_DUREE, OFFRES, resumeTarifs, tarif, type Duree, type Plan } from '../offres'
+import { brancherCatalogue } from './catalogue'
 import { logoSvg } from '../brand'
 import { LIEUX, SORTIES } from '../data/venues'
 import { SOIREES } from '../data/events'
@@ -102,26 +104,12 @@ $$('[data-install]').forEach((b) =>
 $$('[data-close]').forEach((b) => b.addEventListener('click', () => sheet && (sheet.hidden = true)))
 addEventListener('keydown', (e) => e.key === 'Escape' && sheet && (sheet.hidden = true))
 
-/* Tarifs : deux formules (QUTE, QUTE+) et trois durées */
-type Duree = '1m' | '3m' | '12m'
-type Plan = 'qute' | 'plus'
-const TARIFS: Record<Plan, Record<Duree, { mois: string; facture: string; eco: string }>> = {
-  qute: {
-    '1m': { mois: '19,99 €', facture: 'Sans engagement', eco: '' },
-    '3m': { mois: '15 €', facture: 'Facturé 44,99 € tous les 3 mois', eco: 'Vous économisez 25 %' },
-    '12m': { mois: '10 €', facture: 'Facturé 119,99 € par an', eco: 'Vous économisez 50 %' },
-  },
-  plus: {
-    '1m': { mois: '29,99 €', facture: 'Sans engagement', eco: '' },
-    '3m': { mois: '25 €', facture: 'Facturé 74,99 € tous les 3 mois', eco: 'Vous économisez 17 %' },
-    '12m': { mois: '16,67 €', facture: 'Facturé 199,99 € par an', eco: 'Vous économisez 44 %' },
-  },
-}
-const LIBELLE_DUREE: Record<Duree, string> = { '1m': '1 mois', '3m': '3 mois', '12m': '12 mois' }
+/* Tarifs : deux formules (QUTE, QUTE+) et trois durées, depuis la grille unique src/offres.ts */
 let duree: Duree = '3m'
+$$('[data-resume-tarifs]').forEach((el) => (el.textContent = `Non, et c'est voulu : pas de faux profils ni de curieux. Deux formules, avec 7 jours offerts : ${resumeTarifs()}. Pour un couple, un seul abonnement suffit.`))
 const majPrix = () =>
-  (Object.keys(TARIFS) as Plan[]).forEach((p) => {
-    const t = TARIFS[p][duree]
+  (['qute', 'plus'] as Plan[]).forEach((p) => {
+    const t = tarif(p, duree)
     const prix = $(`[data-prix="${p}"]`)
     const facture = $(`[data-facture="${p}"]`)
     if (prix) prix.textContent = t.mois
@@ -140,14 +128,15 @@ const fermerOffre = () => { if (modale) { modale.hidden = true; document.body.st
 $$('[data-offre]').forEach((b) =>
   b.addEventListener('click', () => {
     const plan = (b.dataset.offre as Plan) === 'plus' ? 'plus' : 'qute'
-    const t = TARIFS[plan][duree]
+    const t = tarif(plan, duree)
     if (!modale) return
-    $('[data-offre-plan]')!.textContent = plan === 'plus' ? 'QUTE+' : 'QUTE'
+    $('[data-offre-plan]')!.textContent = OFFRES[plan].complet
+    const liste = $('[data-offre-liste]')
+    if (liste) liste.innerHTML = (plan === 'plus' ? [`Tout ${OFFRES.qute.complet}, et en plus :`, ...INCLUS.plus] : INCLUS.qute).map((x, i) => `<li${plan === 'plus' && i === 0 ? ' class="plan-tout"' : ''}>${x}</li>`).join('')
     $('[data-offre-titre]')!.textContent = LIBELLE_DUREE[duree]
     $('[data-offre-prix]')!.textContent = t.mois
     $('[data-offre-detail]')!.textContent = t.facture
     $('[data-offre-eco]')!.textContent = t.eco
-    $$('[data-plus-seulement]').forEach((li) => (li.hidden = plan !== 'plus'))
     modale.hidden = false
     document.body.style.overflow = 'hidden'
   }),
@@ -196,3 +185,5 @@ const io = new IntersectionObserver(
 $$('.reveal').forEach((el) => io.observe(el))
 
 typographieFrancaise()
+
+void brancherCatalogue()

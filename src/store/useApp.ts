@@ -10,6 +10,7 @@ export type Overlay =
   | { kind: 'chat'; id: string }
   | { kind: 'signaler'; id: string }
   | { kind: 'premium' }
+  | { kind: 'boutique' }
   | { kind: 'lexique' }
   | { kind: 'charte' }
   | { kind: 'monprofil' }
@@ -61,7 +62,11 @@ type State = {
   profil: MonProfil
   setProfil: (p: Partial<MonProfil>) => void
   consentements: Consentements
+  /** Résultat de la vérification d'âge : seulement la méthode, la date et la preuve opaque du prestataire. */
+  ageVerifie: { methode: string; date: string; preuves: string[] } | null
   premium: boolean
+  /** Formule souscrite (null : aucune). */
+  formule: 'qute' | 'plus' | null
   discret: boolean
   floutage: boolean // photos sensibles floutées par défaut
   tab: Tab
@@ -79,7 +84,7 @@ type State = {
   theme: 'nuit' | 'ivoire' | 'auto'
   toast: string | null
 
-  finishOnboarding: (d: { compte: Compte; pseudo: string; envies: string[]; consentements: Consentements }) => void
+  finishOnboarding: (d: { compte: Compte; pseudo: string; envies: string[]; consentements: Consentements; ageVerifie: { methode: string; date: string; preuves: string[] } }) => void
   setTab: (t: Tab) => void
   open: (o: Overlay) => void
   close: () => void
@@ -91,7 +96,7 @@ type State = {
   toggleParticipe: (id: string) => void
   bloquer: (id: string) => void
   valider: (id: string, v: 'oui' | 'non') => void
-  setPremium: (v: boolean) => void
+  setPremium: (v: boolean, formule?: 'qute' | 'plus') => void
   setDiscret: (v: boolean) => void
   setFloutage: (v: boolean) => void
   setPanique: (v: boolean) => void
@@ -108,7 +113,9 @@ const initial = {
   envies: [],
   profil: profilVide(null),
   consentements: { majeur: false, donneesSensibles: false, charte: false, cgu: false },
+  ageVerifie: null,
   premium: false,
+  formule: null,
   discret: false,
   floutage: true,
   tab: 'decouvrir' as Tab,
@@ -166,7 +173,7 @@ export const useApp = create<State>()(
       },
       bloquer: (id) => set({ bloques: [...get().bloques, id], overlays: [] }),
       valider: (id, v) => set({ validations: { ...get().validations, [id]: v } }),
-      setPremium: (premium) => set({ premium }),
+      setPremium: (premium, formule) => set({ premium, formule: premium ? formule ?? 'qute' : null }),
       setDiscret: (discret) => set({ discret }),
       setFloutage: (floutage) => set({ floutage }),
       setPanique: (panique) => set({ panique }),

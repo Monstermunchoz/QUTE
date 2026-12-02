@@ -1,4 +1,5 @@
 import './landing.css'
+import { brancherCatalogue } from './catalogue'
 import { logoSvg } from '../brand'
 import { typographieFrancaise } from '../lib/typo'
 
@@ -44,3 +45,5 @@ const io = new IntersectionObserver(
 $$('.reveal').forEach((el) => io.observe(el))
 
 typographieFrancaise()
+
+void brancherCatalogue()

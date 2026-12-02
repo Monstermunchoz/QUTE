@@ -1,6 +1,7 @@
 import { motion } from 'motion/react'
-import { useState } from 'react'
-import { BookOpen, ChevronRight, Crown, Download, Globe, EyeOff, FileText, HeartHandshake, LogOut, Moon, ShieldCheck, Sun, SunMoon, Trash2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { chargerCatalogue } from '../boutique/client'
+import { BookOpen, ChevronRight, Crown, Download, Globe, EyeOff, FileText, HeartHandshake, LogOut, ShoppingBag, Moon, ShieldCheck, Sun, SunMoon, Trash2 } from 'lucide-react'
 import { Logo } from '../components/Logo'
 import { Portrait } from '../components/Portrait'
 import { termeById } from '../data/lexique'
@@ -12,6 +13,8 @@ const LIBELLE = { couple: 'Couple', femme: 'Femme', homme: 'Homme', trans: 'Tran
 
 export function Moi() {
   const s = useApp()
+  const [boutique, setBoutique] = useState(false)
+  useEffect(() => { void chargerCatalogue().then((c) => setBoutique(c.produits.length > 0)) }, [])
   const exporter = () => {
     const { pseudo, compte, envies, consentements, likes, passes, tartes, ceSoir, bloques, validations } = useApp.getState()
     const blob = new Blob([JSON.stringify({ pseudo, compte, envies, consentements, likes, passes, tartes, ceSoir, bloques, validations, exportéLe: new Date().toISOString() }, null, 2)], { type: 'application/json' })
@@ -33,7 +36,7 @@ export function Moi() {
       <div className="scroll" style={{ paddingBottom: 'calc(var(--safe-b) + 110px)' }}>
         <header className="pad row" style={{ justifyContent: 'space-between' }}>
           <Logo size={13} />
-          {s.premium && <span className="tag" style={{ background: 'var(--velours)', color: '#fff' }}><Crown size={13} />Privé</span>}
+          {s.premium && <span className="tag" style={{ background: 'var(--velours)', color: '#fff' }}><Crown size={13} />{s.formule === 'plus' ? 'QUTE+' : 'QUTE'}</span>}
         </header>
 
         <div className="pad row" style={{ marginTop: 22, gap: 16 }}>
@@ -61,7 +64,7 @@ export function Moi() {
 
         {!s.premium && (
           <button onClick={() => s.open({ kind: 'premium' })} className="card" style={{ display: 'block', width: 'calc(100% - 28px)', margin: '22px 14px 0', padding: 20, textAlign: 'left', background: 'linear-gradient(150deg, #5a0b1a 0%, #2a0b12 60%, #160a0d 100%)', borderColor: 'rgba(217,41,74,.4)', color: '#f6ede8' }}>
-            <span className="row" style={{ gap: 8, fontWeight: 700 }}><Crown size={18} />QUTE Privé</span>
+            <span className="row" style={{ gap: 8, fontWeight: 700 }}><Crown size={18} />{s.premium ? (s.formule === 'plus' ? 'QUTE+ · Le Cercle' : 'QUTE · L’Essentiel') : 'Abonnement QUTE'}</span>
             <span className="display" style={{ display: 'block', fontSize: 24, marginTop: 10 }}>Voyez tout. Osez tout.</span>
             <span style={{ display: 'block', fontSize: 13.5, marginTop: 6, opacity: 0.8 }}>Profils en clair, messages, albums privés, qui sort ce soir.</span>
           </button>
@@ -90,6 +93,7 @@ export function Moi() {
         </Section>
 
         <Section titre="Communauté">
+          {boutique && <Lien Icon={ShoppingBag} label="La boutique partenaire" onClick={() => s.open({ kind: 'boutique' })} />}
           <Lien Icon={BookOpen} label="Le lexique libertin" onClick={() => s.open({ kind: 'lexique' })} />
           <Lien Icon={HeartHandshake} label="Charte du consentement" onClick={() => s.open({ kind: 'charte' })} />
         </Section>

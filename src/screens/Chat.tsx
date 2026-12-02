@@ -53,7 +53,7 @@ export function Chat({ id }: { id: string }) {
                     <span style={{ display: 'grid', justifyItems: 'center', gap: 8, padding: 16, textAlign: 'center' }}>
                       {premium ? <EyeOff size={24} /> : <Lock size={24} />}
                       <span style={{ fontWeight: 700, fontSize: 14 }}>Photo privée</span>
-                      <span className="muted" style={{ fontSize: 12 }}>{premium ? 'Toucher pour afficher. Disparaît après 10 s.' : 'Réservé aux membres Privé'}</span>
+                      <span className="muted" style={{ fontSize: 12 }}>{premium ? 'Toucher pour afficher. Disparaît après 10 s.' : 'Réservé aux abonnés'}</span>
                     </span>
                   ) : (
                     <span className="row" style={{ gap: 6, fontSize: 12, fontWeight: 650 }}><Timer size={15} />Photo vue, elle va disparaître</span>
@@ -78,7 +78,7 @@ export function Chat({ id }: { id: string }) {
             <button type="submit" className="icon-btn" aria-label="Envoyer" style={{ background: 'var(--velours)', borderColor: 'transparent' }} disabled={!texte.trim()}><SendHorizontal size={19} /></button>
           </form>
         ) : (
-          <button className="btn btn-primary btn-block" onClick={() => open({ kind: 'premium' })}>Devenir membre Privé pour répondre</button>
+          <button className="btn btn-primary btn-block" onClick={() => open({ kind: 'premium' })}>S’abonner pour répondre</button>
         )}
       </div>
     </Page>

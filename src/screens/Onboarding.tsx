@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
-import { ArrowLeft, Check } from 'lucide-react'
+import { ArrowLeft, Check, Loader2, ShieldCheck } from 'lucide-react'
+import { METHODES, verificateur, verificationReelle, type MethodeAge } from '../verification-age'
 import { Logo } from '../components/Logo'
 import { estInstallee } from '../lib/pwa'
 import { Portrait } from '../components/Portrait'
@@ -32,14 +33,28 @@ export function Onboarding() {
   const go = (n: number) => { setDir(n > step ? 1 : -1); setStep(n) }
   const toggle = (id: string) => setEnvies((e) => (e.includes(id) ? e.filter((x) => x !== id) : [...e, id]))
   const tousConsentis = c.majeur && c.donneesSensibles && c.charte && c.cgu
+  const [methode, setMethode] = useState<MethodeAge>(verificateur.methodes[0])
+  const personnes = compte === 'couple' ? ['Partenaire 1', 'Partenaire 2'] : ['Vous']
+  const [preuves, setPreuves] = useState<string[]>([])
+  const [enCours, setEnCours] = useState<number | null>(null)
+  const [erreurAge, setErreurAge] = useState('')
+  const verifier = async (i: number) => {
+    setEnCours(i); setErreurAge('')
+    const r = await verificateur.verifier(methode)
+    setEnCours(null)
+    if (r.statut === 'redirection') { location.href = r.url; return }
+    if (r.statut === 'verifie') { const p = [...preuves]; p[i] = r.preuve; setPreuves(p); return }
+    setErreurAge(r.statut === 'refuse' ? 'La vérification n’a pas confirmé la majorité. QUTE est réservé aux adultes.' : r.raison)
+  }
+  const tousVerifies = personnes.every((_, i) => preuves[i])
 
   return (
     <div className="screen" style={{ paddingTop: 'calc(var(--safe-t) + 16px)' }}>
       {step > 0 && (
         <div className="pad row" style={{ justifyContent: 'space-between', height: 52 }}>
           <button className="icon-btn" aria-label="Étape précédente" onClick={() => go(step - 1)}><ArrowLeft size={20} /></button>
-          <div className="row" style={{ gap: 6 }} aria-label={`Étape ${step} sur 3`}>
-            {[1, 2, 3].map((i) => <span key={i} style={{ width: i === step ? 22 : 7, height: 7, borderRadius: 4, background: i <= step ? 'var(--velours-hi)' : 'var(--line-2)', transition: 'width .3s var(--ease)' }} />)}
+          <div className="row" style={{ gap: 6 }} aria-label={`Étape ${step} sur 4`}>
+            {[1, 2, 3, 4].map((i) => <span key={i} style={{ width: i === step ? 22 : 7, height: 7, borderRadius: 4, background: i <= step ? 'var(--velours-hi)' : 'var(--line-2)', transition: 'width .3s var(--ease)' }} />)}
           </div>
           <span style={{ width: 44 }} />
         </div>
@@ -111,12 +126,43 @@ export function Onboarding() {
               <h1 className="h1">Votre accord</h1>
               <p className="muted" style={{ marginTop: 8 }}>Vos envies révèlent votre vie intime. La loi (RGPD) nous impose votre accord explicite, et nous y tenons aussi.</p>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 22 }}>
-                <label className="check"><input type="checkbox" checked={c.majeur} onChange={(e) => setC({ ...c, majeur: e.target.checked })} /><span><strong>Je certifie avoir 18 ans ou plus</strong>{compte === 'couple' ? ', ainsi que mon ou ma partenaire.' : '.'} Une vérification d'âge sera demandée avant d'accéder aux photos.</span></label>
+                <label className="check"><input type="checkbox" checked={c.majeur} onChange={(e) => setC({ ...c, majeur: e.target.checked })} /><span><strong>Je certifie avoir 18 ans ou plus</strong>{compte === 'couple' ? ', ainsi que mon ou ma partenaire.' : '.'} L'âge est vérifié à l'étape suivante.</span></label>
                 <label className="check"><input type="checkbox" checked={c.donneesSensibles} onChange={(e) => setC({ ...c, donneesSensibles: e.target.checked })} /><span><strong>J'accepte que QUTE traite mes données sur ma vie sexuelle</strong> (envies, orientation) pour me proposer des rencontres. Elles ne sont jamais vendues ni utilisées pour de la publicité. Je peux retirer mon accord à tout moment.</span></label>
                 <label className="check"><input type="checkbox" checked={c.charte} onChange={(e) => setC({ ...c, charte: e.target.checked })} /><span><strong>Je m'engage à respecter la charte du consentement</strong> : non, c'est non ; pas de photo intime sans accord ; pas de capture ni de partage hors de l'appli.</span></label>
-                <label className="check"><input type="checkbox" checked={c.cgu} onChange={(e) => setC({ ...c, cgu: e.target.checked })} /><span><strong>J'accepte les conditions d'utilisation</strong> et la politique de confidentialité.</span></label>
+                <label className="check"><input type="checkbox" checked={c.cgu} onChange={(e) => setC({ ...c, cgu: e.target.checked })} /><span><strong>J'accepte les <a href="/cgu/" target="_blank" rel="noopener" style={{ color: 'inherit' }}>conditions d'utilisation</a></strong> et la <a href="/confidentialite/" target="_blank" rel="noopener" style={{ color: 'inherit' }}>politique de confidentialité</a>.</span></label>
               </div>
-              <button className="btn btn-primary btn-block" style={{ marginTop: 26 }} disabled={!tousConsentis} onClick={() => compte && finish({ compte, pseudo: pseudo.trim(), envies, consentements: c })}>Entrer dans QUTE</button>
+              <button className="btn btn-primary btn-block" style={{ marginTop: 26 }} disabled={!tousConsentis} onClick={() => go(4)}>Continuer</button>
+            </div>
+          )}
+
+          {step === 4 && (
+            <div className="scroll pad" style={{ paddingTop: 18, paddingBottom: 30 }}>
+              <h1 className="h1">Vérifions votre âge</h1>
+              <p className="muted" style={{ marginTop: 8 }}>{compte === 'couple' ? 'Chacun de vous deux confirme sa majorité. ' : ''}La vérification est faite par un prestataire indépendant : QUTE reçoit seulement « majeur », jamais votre identité ni votre photo.</p>
+              <div role="radiogroup" aria-label="Méthode de vérification" style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 20 }}>
+                {verificateur.methodes.map((m) => {
+                  const on = methode === m
+                  return (
+                    <button key={m} role="radio" aria-checked={on} onClick={() => setMethode(m)} className="card row" style={{ padding: '14px 16px', gap: 12, textAlign: 'left', borderColor: on ? 'var(--velours-hi)' : undefined, background: on ? 'rgba(179,18,46,.12)' : undefined }}>
+                      <span style={{ width: 20, height: 20, flex: 'none', borderRadius: 10, border: `2px solid ${on ? 'var(--velours-hi)' : 'var(--line-2)'}`, display: 'grid', placeItems: 'center' }}>{on && <span style={{ width: 10, height: 10, borderRadius: 5, background: 'var(--velours-hi)' }} />}</span>
+                      <span style={{ minWidth: 0 }}><span style={{ display: 'block', fontWeight: 700, fontSize: 15 }}>{METHODES[m].titre}</span><span className="muted" style={{ display: 'block', fontSize: 13 }}>{METHODES[m].detail}</span></span>
+                    </button>
+                  )
+                })}
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 20 }}>
+                {personnes.map((n, i) => (
+                  <div key={n} className="card row" style={{ padding: '12px 14px', gap: 12, justifyContent: 'space-between' }}>
+                    <span style={{ fontWeight: 700 }}>{n}</span>
+                    {preuves[i]
+                      ? <span className="row" style={{ gap: 6, color: 'var(--ok)', fontWeight: 700, fontSize: 14 }}><ShieldCheck size={18} />Majeur vérifié</span>
+                      : <button className="btn btn-light" style={{ height: 40, padding: '0 16px', fontSize: 14, gap: 6 }} disabled={enCours !== null} onClick={() => verifier(i)}>{enCours === i ? <><Loader2 size={16} className="tourne" />Vérification…</> : 'Vérifier'}</button>}
+                  </div>
+                ))}
+              </div>
+              {erreurAge && <p role="alert" style={{ color: 'var(--velours-hi)', fontSize: 14, marginTop: 12 }}>{erreurAge}</p>}
+              {!verificationReelle && <p className="faint" style={{ fontSize: 12, marginTop: 12 }}>Démo : aucune vérification réelle n'est effectuée pour l'instant.</p>}
+              <button className="btn btn-primary btn-block" style={{ marginTop: 22 }} disabled={!tousVerifies} onClick={() => compte && finish({ compte, pseudo: pseudo.trim(), envies, consentements: c, ageVerifie: { methode, date: new Date().toISOString(), preuves } })}>Entrer dans QUTE</button>
             </div>
           )}
         </motion.div>

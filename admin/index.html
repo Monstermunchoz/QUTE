@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#0b0709" />
+    <title>Admin boutique · QUTE</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <main class="adm">
+      <header class="adm-tete">
+        <span data-logo></span>
+        <h1>Boutique · administration</h1>
+        <button class="adm-btn adm-discret" data-deconnexion hidden>Se déconnecter</button>
+      </header>
+
+      <form class="adm-carte adm-connexion" data-connexion>
+        <h2>Connexion</h2>
+        <label>Mot de passe administrateur<input type="password" name="mdp" autocomplete="current-password" required /></label>
+        <button class="adm-btn">Entrer</button>
+        <p class="adm-msg" data-msg-connexion></p>
+      </form>
+
+      <div data-espace hidden>
+        <nav class="adm-onglets" role="tablist">
+          <button role="tab" aria-selected="true" data-onglet="produits">Produits</button>
+          <button role="tab" aria-selected="false" data-onglet="marchands">Marchands</button>
+          <button role="tab" aria-selected="false" data-onglet="stats">Clics</button>
+        </nav>
+
+        <section data-panneau="produits">
+          <form class="adm-carte" data-form-produit>
+            <h2 data-titre-produit>Ajouter un produit</h2>
+            <input type="hidden" name="id" />
+            <div class="adm-grille">
+              <label>Nom<input name="nom" required maxlength="120" /></label>
+              <label>Marque<input name="marque" required maxlength="60" /></label>
+              <label>Prix (€)<input name="prix" required inputmode="decimal" placeholder="49,90" /></label>
+              <label>Rayon<select name="rayon" required></select></label>
+              <label>Marchand<select name="marchandId" required></select></label>
+              <label class="adm-case"><input type="checkbox" name="actif" checked /> Visible dans la boutique</label>
+              <label class="adm-large">Image (https://…)<input name="image" type="url" required placeholder="https://" /></label>
+              <label class="adm-large">Lien d'affiliation (https://…)<input name="url" type="url" required placeholder="https://" /></label>
+            </div>
+            <div class="adm-actions"><button class="adm-btn">Enregistrer</button><button type="reset" class="adm-btn adm-discret" data-annuler>Annuler</button></div>
+            <p class="adm-msg" data-msg-produit></p>
+          </form>
+          <div class="adm-liste" data-liste-produits></div>
+        </section>
+
+        <section data-panneau="marchands" hidden>
+          <form class="adm-carte" data-form-marchand>
+            <h2 data-titre-marchand>Ajouter un marchand</h2>
+            <input type="hidden" name="id" />
+            <div class="adm-grille">
+              <label>Nom<input name="nom" required maxlength="60" /></label>
+              <label>Code promo QUTE+<input name="codePromo" maxlength="40" placeholder="Facultatif" /></label>
+              <label class="adm-large">Détail du code<input name="detailPromo" maxlength="120" placeholder="-15 % dès 50 €, jusqu'au 31 janvier" /></label>
+            </div>
+            <p class="adm-aide">Le code n'est montré qu'aux abonnés QUTE+, dans l'appli. Il n'apparaît jamais sur le site public.</p>
+            <div class="adm-actions"><button class="adm-btn">Enregistrer</button><button type="reset" class="adm-btn adm-discret">Annuler</button></div>
+            <p class="adm-msg" data-msg-marchand></p>
+          </form>
+          <div class="adm-liste" data-liste-marchands></div>
+        </section>
+
+        <section data-panneau="stats" hidden>
+          <div class="adm-stats" data-stats></div>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="/src/admin/admin.ts"></script>
+  </body>
+</html>
