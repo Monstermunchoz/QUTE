@@ -2,7 +2,7 @@ import { motion } from 'motion/react'
 import { ShieldCheck } from 'lucide-react'
 import { Portrait } from '../components/Portrait'
 import { Fraise } from '../components/icons'
-import { profilById, type Profil } from '../data/profiles'
+import { PROFILS, profilById, type Profil } from '../data/profiles'
 import { useApp } from '../store/useApp'
 
 /** Conversations de démonstration. */
@@ -33,7 +33,9 @@ export function Messages() {
   const fils = Object.keys(FILS).filter((id) => !bloques.includes(id)).map((id) => profilById(id)!)
   const nouveaux = likes.filter((id) => !FILS[id] && !bloques.includes(id)).map((id) => profilById(id)!).filter(Boolean)
   const aValider = compte === 'couple' ? A_VALIDER.filter((id) => !validations[id]).map((id) => profilById(id)!) : []
-  const flou = !premium || discret
+  const flou = discret
+  // « Ils vous ont liké » (démo) : comme sur Tinder, flouté en gratuit, en clair en Premium.
+  const ontLike = PROFILS.filter((p, i) => i % 3 === 1 && !likes.includes(p.id) && !bloques.includes(p.id)).slice(0, 8)
 
   return (
     <div className="screen" style={{ paddingTop: 'calc(var(--safe-t) + 16px)' }}>
@@ -60,6 +62,24 @@ export function Messages() {
                 <button className="btn btn-primary" style={{ height: 40, padding: '0 14px', fontSize: 13 }} onClick={() => { valider(p.id, 'oui'); notify(`C’est un match avec ${p.nom}`) }}>Oui</button>
               </motion.div>
             ))}
+          </section>
+        )}
+
+        {ontLike.length > 0 && (
+          <section style={{ marginTop: 22 }}>
+            <div className="pad row" style={{ justifyContent: 'space-between' }}>
+              <p className="eyebrow" style={{ color: 'var(--muted)' }}>Ils vous ont liké</p>
+              <span className="tag" style={{ background: 'var(--velours)', color: '#fff', borderColor: 'transparent' }}>{ontLike.length}</span>
+            </div>
+            <div className="row" style={{ gap: 14, padding: '12px 20px 0', overflowX: 'auto' }}>
+              {ontLike.map((p) => (
+                <button key={p.id} onClick={() => (premium ? open({ kind: 'profil', id: p.id }) : open({ kind: 'limite', quoi: 'likesvous' }))} style={{ flex: 'none', width: 70, textAlign: 'center' }} aria-label={premium ? p.nom : 'Profil masqué : voir avec le Premium'}>
+                  <span style={{ position: 'relative', display: 'block', width: 66, height: 66, margin: '0 auto', borderRadius: 33, overflow: 'hidden', boxShadow: '0 0 0 2px #f2b84b' }}><Portrait teinte={p.teinte} personnes={p.partenaires.length} flou={!premium || discret} /></span>
+                  <span style={{ display: 'block', fontSize: 12, fontWeight: 650, marginTop: 6, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', filter: premium ? undefined : 'blur(4px)' }}>{premium ? p.nom : 'Mystère'}</span>
+                </button>
+              ))}
+            </div>
+            {!premium && <button className="pad" onClick={() => open({ kind: 'premium' })} style={{ marginTop: 10, fontSize: 13.5, fontWeight: 700, color: 'var(--rose)' }}>Voir qui vous a liké avec le Premium</button>}
           </section>
         )}
 

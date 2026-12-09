@@ -1,5 +1,5 @@
 titre: Conditions générales d'utilisation et de vente
-description: Conditions d'utilisation de QUTE et conditions de vente des abonnements QUTE · L'Essentiel et QUTE+ · Le Cercle.
+description: Conditions d'utilisation de QUTE, gratuit, et conditions de vente de l'abonnement QUTE Premium.
 ---
 ## 1. Objet
 
@@ -11,14 +11,16 @@ Les présentes conditions régissent l'utilisation du site qute.fr et de l'appli
 - Un compte peut être individuel ou partagé par un couple : chaque partenaire doit être majeur et consentir à l'inscription.
 - Vous vous engagez à fournir des informations sincères et à respecter la [Charte du consentement](/charte-du-consentement/).
 
-## 3. Abonnements
+## 3. Version gratuite et abonnement Premium
+
+L'utilisation de QUTE est gratuite, avec des limites : {{LIMITES}}
 
 {{TARIFS}}
 
-- Les prix sont en euros, toutes taxes comprises. Un seul abonnement couvre les deux partenaires d'un couple.
-- **Essai** : {{ESSAI}} jours offerts à la première souscription. Sans résiliation avant la fin de l'essai, le premier prélèvement a lieu automatiquement.
-- **Reconduction** : l'abonnement est reconduit pour la même durée, au tarif en vigueur. Nous vous prévenons par e-mail avant chaque échéance d'un abonnement de 3 ou 12 mois.
-- **Résiliation** : à tout moment depuis l'application (Moi, Abonnement) ou l'espace client du prestataire de paiement. Elle prend effet à la fin de la période en cours.
+- Le prix est en euros, toutes taxes comprises. Un seul abonnement couvre les deux partenaires d'un couple.
+- **Premier mois offert** à la première souscription. Sans résiliation avant la fin de ce mois, le premier prélèvement a lieu automatiquement. Nous vous prévenons par e-mail quelques jours avant.
+- **Reconduction** : l'abonnement est reconduit chaque mois, au tarif en vigueur.
+- **Résiliation** : à tout moment depuis l'application (Moi, Premium) ou l'espace client du prestataire de paiement. Elle prend effet à la fin du mois en cours ; vous revenez alors à la version gratuite.
 - **Paiement** : réalisé sur la page sécurisée d'un prestataire de paiement agréé. Le libellé sur votre relevé est neutre.
 
 ## 4. Droit de rétractation
@@ -31,7 +33,7 @@ Sont interdits : faux profils, usurpation d'identité, contenus impliquant des m
 
 ## 6. Boutique partenaire
 
-Les produits de la boutique sont vendus par des marchands tiers, sur leur propre site et selon leurs conditions. QUTE n'est pas vendeur et peut percevoir une commission, sans surcoût pour vous. Les codes promo réservés aux abonnés QUTE+ sont fournis par les marchands et peuvent être retirés par eux.
+Les produits de la boutique sont vendus par des marchands tiers, sur leur propre site et selon leurs conditions. QUTE n'est pas vendeur et peut percevoir une commission, sans surcoût pour vous. Les codes promo réservés aux membres Premium sont fournis par les marchands et peuvent être retirés par eux.
 
 ## 7. Responsabilité
 

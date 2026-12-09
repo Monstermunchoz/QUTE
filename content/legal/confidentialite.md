@@ -20,7 +20,7 @@ description: Quelles données QUTE collecte, pourquoi, combien de temps, et comm
 | Messages | Permettre les échanges entre membres | Exécution du contrat |
 | Position approximative (ville) | Lieux et soirées près de vous | Consentement, désactivable |
 | Signalements et blocages | Modération et sécurité | Intérêt légitime |
-| Abonnement (formule, échéance, référence du prestataire) | Gérer votre accès | Exécution du contrat |
+| Compteurs d'utilisation (likes, tartes du jour) et abonnement Premium (échéance, référence du prestataire) | Appliquer les limites gratuites et gérer votre accès | Exécution du contrat |
 | Clics vers la boutique (produit, rayon, marchand) | Statistiques anonymes et facturation des partenaires | Intérêt légitime |
 
 Nous ne recevons **jamais** vos données bancaires : le paiement se fait sur la page sécurisée du prestataire de paiement. Les clics boutique sont comptés sans être associés à votre compte.

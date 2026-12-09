@@ -36,7 +36,7 @@ export function Moi() {
       <div className="scroll" style={{ paddingBottom: 'calc(var(--safe-b) + 110px)' }}>
         <header className="pad row" style={{ justifyContent: 'space-between' }}>
           <Logo size={13} />
-          {s.premium && <span className="tag" style={{ background: 'var(--velours)', color: '#fff' }}><Crown size={13} />{s.formule === 'plus' ? 'QUTE+' : 'QUTE'}</span>}
+          {s.premium && <span className="tag" style={{ background: 'var(--velours)', color: '#fff' }}><Crown size={13} />Premium</span>}
         </header>
 
         <div className="pad row" style={{ marginTop: 22, gap: 16 }}>
@@ -64,9 +64,9 @@ export function Moi() {
 
         {!s.premium && (
           <button onClick={() => s.open({ kind: 'premium' })} className="card" style={{ display: 'block', width: 'calc(100% - 28px)', margin: '22px 14px 0', padding: 20, textAlign: 'left', background: 'linear-gradient(150deg, #5a0b1a 0%, #2a0b12 60%, #160a0d 100%)', borderColor: 'rgba(217,41,74,.4)', color: '#f6ede8' }}>
-            <span className="row" style={{ gap: 8, fontWeight: 700 }}><Crown size={18} />{s.premium ? (s.formule === 'plus' ? 'QUTE+ · Le Cercle' : 'QUTE · L’Essentiel') : 'Abonnement QUTE'}</span>
-            <span className="display" style={{ display: 'block', fontSize: 24, marginTop: 10 }}>Voyez tout. Osez tout.</span>
-            <span style={{ display: 'block', fontSize: 13.5, marginTop: 6, opacity: 0.8 }}>Profils en clair, messages, albums privés, qui sort ce soir.</span>
+            <span className="row" style={{ gap: 8, fontWeight: 700 }}><Crown size={18} />{s.premium ? 'QUTE Premium' : 'Passer au Premium'}</span>
+            <span className="display" style={{ display: 'block', fontSize: 24, marginTop: 10 }}>Sans limites. Sans attendre.</span>
+            <span style={{ display: 'block', fontSize: 13.5, marginTop: 6, opacity: 0.8 }}>Likes illimités, qui vous a liké, retour arrière, boost. 1er mois offert.</span>
           </button>
         )}
 

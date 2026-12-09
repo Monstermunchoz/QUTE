@@ -33,7 +33,7 @@ export function Chat({ id }: { id: string }) {
       <header className="row" style={{ padding: 'calc(var(--safe-t) + 12px) 16px 12px', gap: 12, borderBottom: '1px solid var(--line)' }}>
         <button className="icon-btn" aria-label="Retour" onClick={() => history.back()}><ArrowLeft size={20} /></button>
         <button className="row" style={{ gap: 12, flex: 1, textAlign: 'left' }} onClick={() => open({ kind: 'profil', id })}>
-          <Avatar p={p} flou={!premium || discret} size={40} />
+          <Avatar p={p} flou={discret} size={40} />
           <span>
             <span style={{ display: 'block', fontWeight: 700 }}>{p.nom}</span>
             <span style={{ fontSize: 12, color: p.enLigne ? 'var(--ok)' : 'var(--faint)' }}>{p.enLigne ? 'En ligne' : 'Hors ligne'}</span>
@@ -53,7 +53,7 @@ export function Chat({ id }: { id: string }) {
                     <span style={{ display: 'grid', justifyItems: 'center', gap: 8, padding: 16, textAlign: 'center' }}>
                       {premium ? <EyeOff size={24} /> : <Lock size={24} />}
                       <span style={{ fontWeight: 700, fontSize: 14 }}>Photo privée</span>
-                      <span className="muted" style={{ fontSize: 12 }}>{premium ? 'Toucher pour afficher. Disparaît après 10 s.' : 'Réservé aux abonnés'}</span>
+                      <span className="muted" style={{ fontSize: 12 }}>{premium ? 'Toucher pour afficher. Disparaît après 10 s.' : 'Photos privées : Premium'}</span>
                     </span>
                   ) : (
                     <span className="row" style={{ gap: 6, fontSize: 12, fontWeight: 650 }}><Timer size={15} />Photo vue, elle va disparaître</span>
@@ -70,16 +70,12 @@ export function Chat({ id }: { id: string }) {
       </div>
 
       <div style={{ padding: '10px 12px calc(var(--safe-b) + 12px)', borderTop: '1px solid var(--line)', background: 'var(--bg-2)' }}>
-        {premium ? (
-          <form className="row" style={{ gap: 8 }} onSubmit={(e) => { e.preventDefault(); envoyer() }}>
-            <button type="button" className="icon-btn" aria-label="Proposer une photo éphémère" onClick={() => notify(`${p.nom} doit accepter avant de recevoir une photo`)}><Camera size={19} /></button>
+        <form className="row" style={{ gap: 8 }} onSubmit={(e) => { e.preventDefault(); envoyer() }}>
+            <button type="button" className="icon-btn" aria-label="Proposer une photo éphémère" onClick={() => (premium ? notify(`${p.nom} doit accepter avant de recevoir une photo`) : open({ kind: 'premium' }))}><Camera size={19} /></button>
             <label className="sr" htmlFor="msg">Votre message</label>
             <input id="msg" className="input" style={{ flex: 1, height: 46, borderRadius: 23 }} placeholder="Un mot sincère, ça marche toujours…" value={texte} onChange={(e) => setTexte(e.target.value)} autoComplete="off" />
             <button type="submit" className="icon-btn" aria-label="Envoyer" style={{ background: 'var(--velours)', borderColor: 'transparent' }} disabled={!texte.trim()}><SendHorizontal size={19} /></button>
           </form>
-        ) : (
-          <button className="btn btn-primary btn-block" onClick={() => open({ kind: 'premium' })}>S’abonner pour répondre</button>
-        )}
       </div>
     </Page>
   )

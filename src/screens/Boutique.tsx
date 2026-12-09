@@ -30,10 +30,10 @@ export function Boutique() {
           <p className="muted" style={{ fontSize: 13, marginTop: 8 }}>{MENTION_PARTENAIRE}</p>
         </header>
 
-        {formule === 'plus' && codes.length > 0 && (
+        {formule === 'premium' && codes.length > 0 && (
           <section className="pad" style={{ marginTop: 18 }}>
             <div className="card" style={{ padding: 16, background: 'rgba(196,30,58,.1)', borderColor: 'rgba(226,58,89,.4)' }}>
-              <p className="row" style={{ gap: 8, fontWeight: 750 }}><Tag size={16} color="var(--rose)" />Vos codes QUTE+</p>
+              <p className="row" style={{ gap: 8, fontWeight: 750 }}><Tag size={16} color="var(--rose)" />Vos codes Premium</p>
               <ul style={{ listStyle: 'none', margin: '10px 0 0', padding: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {codes.map((c) => (
                   <li key={c.marchandId} className="row" style={{ justifyContent: 'space-between', gap: 10, fontSize: 14 }}>
@@ -45,9 +45,9 @@ export function Boutique() {
             </div>
           </section>
         )}
-        {formule !== 'plus' && cat && cat.marchands.some((m) => m.aUnCode) && (
+        {formule !== 'premium' && cat && cat.marchands.some((m) => m.aUnCode) && (
           <button className="pad row" onClick={() => open({ kind: 'premium' })} style={{ marginTop: 14, gap: 8, fontSize: 13.5, color: 'var(--rose)', fontWeight: 650 }}>
-            <Tag size={15} />Codes promo réservés aux abonnés QUTE+
+            <Tag size={15} />Codes promo réservés aux membres Premium
           </button>
         )}
 

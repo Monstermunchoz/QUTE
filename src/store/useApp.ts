@@ -1,3 +1,5 @@
+import { actualiser, likesRestants, quotaVide, tartesRestantes, type Quota } from '../lib/quota'
+import { LIMITES } from '../offres'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
@@ -11,6 +13,7 @@ export type Overlay =
   | { kind: 'signaler'; id: string }
   | { kind: 'premium' }
   | { kind: 'boutique' }
+  | { kind: 'limite'; quoi: 'likes' | 'tartes' | 'retour' | 'boost' | 'likesvous' }
   | { kind: 'lexique' }
   | { kind: 'charte' }
   | { kind: 'monprofil' }
@@ -66,7 +69,11 @@ type State = {
   ageVerifie: { methode: string; date: string; preuves: string[] } | null
   premium: boolean
   /** Formule souscrite (null : aucune). */
-  formule: 'qute' | 'plus' | null
+  formule: 'premium' | null
+  /** Compteurs de la version gratuite. */
+  quota: Quota
+  /** Boost Premium : dernier lancement et fin du boost en cours. */
+  boost: { dernier: number; jusqua: number } | null
   discret: boolean
   floutage: boolean // photos sensibles floutées par défaut
   tab: Tab
@@ -88,15 +95,18 @@ type State = {
   setTab: (t: Tab) => void
   open: (o: Overlay) => void
   close: () => void
-  like: (id: string) => void
+  /** Renvoie false si la limite gratuite est atteinte. */
+  like: (id: string) => boolean
   pass: (id: string) => void
-  tarte: (id: string) => void
-  undo: () => void
+  tarte: (id: string) => boolean
+  /** Retour arrière : réservé au Premium (renvoie false sinon). */
+  undo: () => boolean
   toggleCeSoir: (id: string) => void
   toggleParticipe: (id: string) => void
   bloquer: (id: string) => void
   valider: (id: string, v: 'oui' | 'non') => void
-  setPremium: (v: boolean, formule?: 'qute' | 'plus') => void
+  setPremium: (v: boolean) => void
+  lancerBoost: () => 'ok' | 'premium' | 'deja'
   setDiscret: (v: boolean) => void
   setFloutage: (v: boolean) => void
   setPanique: (v: boolean) => void
@@ -116,6 +126,8 @@ const initial = {
   ageVerifie: null,
   premium: false,
   formule: null,
+  quota: quotaVide(),
+  boost: null,
   discret: false,
   floutage: true,
   tab: 'decouvrir' as Tab,
@@ -152,16 +164,28 @@ export const useApp = create<State>()(
         set({ overlays: [...get().overlays, o] })
       },
       close: () => set({ overlays: get().overlays.slice(0, -1) }),
-      like: (id) => set({ likes: [...get().likes, id], historique: [...get().historique, { id, action: 'like' }] }),
+      like: (id) => {
+        const { premium } = get()
+        const q = actualiser(get().quota)
+        if (likesRestants(q, premium) <= 0) { set({ quota: q }); return false }
+        set({ quota: premium ? q : { ...q, debut: q.debut || Date.now(), likes: q.likes + 1 }, likes: [...get().likes, id], historique: [...get().historique, { id, action: 'like' }] })
+        return true
+      },
       pass: (id) => set({ passes: [...get().passes, id], historique: [...get().historique, { id, action: 'pass' }] }),
-      tarte: (id) =>
-        set({ tartes: [...get().tartes, id], likes: [...get().likes, id], historique: [...get().historique, { id, action: 'tarte' }] }),
+      tarte: (id) => {
+        const q = actualiser(get().quota)
+        if (tartesRestantes(q, get().premium) <= 0) { set({ quota: q }); return false }
+        set({ quota: { ...q, tartes: q.tartes + 1 }, tartes: [...get().tartes, id], likes: [...get().likes, id], historique: [...get().historique, { id, action: 'tarte' }] })
+        return true
+      },
       undo: () => {
+        if (!get().premium) return false
         const h = get().historique
         const last = h[h.length - 1]
-        if (!last) return
+        if (!last) return true
         const sans = (l: string[]) => l.filter((x) => x !== last.id)
         set({ historique: h.slice(0, -1), likes: sans(get().likes), passes: sans(get().passes), tartes: sans(get().tartes) })
+        return true
       },
       toggleCeSoir: (id) => {
         const s = get().ceSoir
@@ -173,7 +197,15 @@ export const useApp = create<State>()(
       },
       bloquer: (id) => set({ bloques: [...get().bloques, id], overlays: [] }),
       valider: (id, v) => set({ validations: { ...get().validations, [id]: v } }),
-      setPremium: (premium, formule) => set({ premium, formule: premium ? formule ?? 'qute' : null }),
+      setPremium: (premium) => set({ premium, formule: premium ? 'premium' : null }),
+      lancerBoost: () => {
+        const { premium, boost } = get()
+        if (!premium) return 'premium'
+        const mois = 30 * 24 * 3600_000
+        if (boost && Date.now() - boost.dernier < mois) return 'deja'
+        set({ boost: { dernier: Date.now(), jusqua: Date.now() + LIMITES.premium.dureeBoost * 60_000 } })
+        return 'ok'
+      },
       setDiscret: (discret) => set({ discret }),
       setFloutage: (floutage) => set({ floutage }),
       setPanique: (panique) => set({ panique }),
@@ -195,7 +227,9 @@ export const useApp = create<State>()(
         const p = persisted as Partial<State>
         const profil = { ...profilVide(p.compte ?? null), ...(p.profil ?? {}) }
         if (profil.ageMax <= profil.ageMin) profil.ageMax = Math.min(80, profil.ageMin + 10)
-        return { ...current, ...p, profil }
+        // Anciennes formules payantes (L'Essentiel, Le Cercle) : toutes deviennent Premium.
+        const formule = p.premium ? 'premium' as const : null
+        return { ...current, ...p, profil, formule, quota: p.quota ?? quotaVide() }
       },
       partialize: (s) => {
         const { overlays: _o, toast: _t, panique: _p, ...rest } = s

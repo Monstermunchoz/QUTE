@@ -59,7 +59,7 @@ function rendre() {
   $('[data-liste-marchands]').innerHTML = marchands.length
     ? marchands.map((m) => `
       <article class="adm-ligne">
-        <div><strong>${e(m.nom)}</strong><span>${m.codePromo ? `Code QUTE+ : <code>${e(m.codePromo)}</code>${m.detailPromo ? ' · ' + e(m.detailPromo) : ''}` : 'Pas de code promo'} · ${produits.filter((p) => p.marchandId === m.id).length} produit(s)</span></div>
+        <div><strong>${e(m.nom)}</strong><span>${m.codePromo ? `Code Premium : <code>${e(m.codePromo)}</code>${m.detailPromo ? ' · ' + e(m.detailPromo) : ''}` : 'Pas de code promo'} · ${produits.filter((p) => p.marchandId === m.id).length} produit(s)</span></div>
         <b class="adm-clics">${d!.clics.marchand[m.id] ?? 0} clics</b>
         <button class="adm-btn adm-discret" data-modifier-marchand="${e(m.id)}">Modifier</button>
         <button class="adm-btn adm-danger" data-retirer-marchand="${e(m.id)}">Retirer</button>

@@ -1,6 +1,6 @@
 import './landing.css'
 import qrcode from 'qrcode-generator'
-import { INCLUS, LIBELLE_DUREE, OFFRES, resumeTarifs, tarif, type Duree, type Plan } from '../offres'
+import { ESSAI_MOIS, GRATUIT, OFFRE, PREMIUM, PRIX_MOIS, resumeTarifs } from '../offres'
 import { brancherCatalogue } from './catalogue'
 import { logoSvg } from '../brand'
 import { LIEUX, SORTIES } from '../data/venues'
@@ -104,39 +104,25 @@ $$('[data-install]').forEach((b) =>
 $$('[data-close]').forEach((b) => b.addEventListener('click', () => sheet && (sheet.hidden = true)))
 addEventListener('keydown', (e) => e.key === 'Escape' && sheet && (sheet.hidden = true))
 
-/* Tarifs : deux formules (QUTE, QUTE+) et trois durées, depuis la grille unique src/offres.ts */
-let duree: Duree = '3m'
-$$('[data-resume-tarifs]').forEach((el) => (el.textContent = `Non, et c'est voulu : pas de faux profils ni de curieux. Deux formules, avec 7 jours offerts : ${resumeTarifs()}. Pour un couple, un seul abonnement suffit.`))
-const majPrix = () =>
-  (['qute', 'plus'] as Plan[]).forEach((p) => {
-    const t = tarif(p, duree)
-    const prix = $(`[data-prix="${p}"]`)
-    const facture = $(`[data-facture="${p}"]`)
-    if (prix) prix.textContent = t.mois
-    if (facture) facture.textContent = t.facture
-  })
-$$('[data-duree]').forEach((b) =>
-  b.addEventListener('click', () => {
-    duree = (b.dataset.duree as Duree) ?? '3m'
-    $$('[data-duree]').forEach((x) => x.setAttribute('aria-checked', String(x === b)))
-    majPrix()
-  }),
-)
+/* Tarifs : Gratuit et Premium, depuis la grille unique src/offres.ts */
+const puces = (l: string[]) => l.map((x) => `<li>${x}</li>`).join('')
+$$('[data-resume-tarifs]').forEach((el) => (el.textContent = resumeTarifs()))
+$$('[data-liste-gratuit]').forEach((el) => (el.innerHTML = puces(GRATUIT)))
+$$('[data-liste-premium]').forEach((el) => (el.innerHTML = puces(PREMIUM)))
+$$('[data-prix-premium]').forEach((el) => (el.textContent = PRIX_MOIS))
 
 const modale = $('[data-modale-offre]')
 const fermerOffre = () => { if (modale) { modale.hidden = true; document.body.style.overflow = '' } }
 $$('[data-offre]').forEach((b) =>
   b.addEventListener('click', () => {
-    const plan = (b.dataset.offre as Plan) === 'plus' ? 'plus' : 'qute'
-    const t = tarif(plan, duree)
     if (!modale) return
-    $('[data-offre-plan]')!.textContent = OFFRES[plan].complet
+    $('[data-offre-plan]')!.textContent = OFFRE.nom
+    $('[data-offre-titre]')!.textContent = `${ESSAI_MOIS === 1 ? '1er mois' : `${ESSAI_MOIS} mois`} offert`
+    $('[data-offre-prix]')!.textContent = PRIX_MOIS
+    $('[data-offre-detail]')!.textContent = 'Puis par mois, sans engagement. Résiliable à tout moment.'
+    $('[data-offre-eco]')!.textContent = ''
     const liste = $('[data-offre-liste]')
-    if (liste) liste.innerHTML = (plan === 'plus' ? [`Tout ${OFFRES.qute.complet}, et en plus :`, ...INCLUS.plus] : INCLUS.qute).map((x, i) => `<li${plan === 'plus' && i === 0 ? ' class="plan-tout"' : ''}>${x}</li>`).join('')
-    $('[data-offre-titre]')!.textContent = LIBELLE_DUREE[duree]
-    $('[data-offre-prix]')!.textContent = t.mois
-    $('[data-offre-detail]')!.textContent = t.facture
-    $('[data-offre-eco]')!.textContent = t.eco
+    if (liste) liste.innerHTML = puces(PREMIUM)
     modale.hidden = false
     document.body.style.overflow = 'hidden'
   }),

@@ -9,7 +9,7 @@ import { Lieux } from './screens/Lieux'
 import { Messages, nonLus } from './screens/Messages'
 import { Moi } from './screens/Moi'
 import { Onboarding } from './screens/Onboarding'
-import { Charte, Confidentialite, Lexique, Panique, Premium } from './screens/Pages'
+import { Charte, Confidentialite, Lexique, Panique, Premium, LimiteSheet } from './screens/Pages'
 import { ProfilPage } from './screens/ProfilPage'
 import { MonProfilPage } from './screens/MonProfil'
 import { Soirees } from './screens/Soirees'
@@ -46,6 +46,7 @@ function OverlayView({ o }: { o: Overlay }) {
     case 'premium': return <Premium />
     case 'lexique': return <Lexique />
     case 'boutique': return <Boutique />
+    case 'limite': return <LimiteSheet quoi={o.quoi} />
     case 'charte': return <Charte />
     case 'monprofil': return <MonProfilPage />
     case 'confidentialite': return <Confidentialite />

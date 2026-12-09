@@ -17,7 +17,9 @@ export function ProfilPage({ id }: { id: string }) {
   const compat = compatibilite(profil, p)
   const [menu, setMenu] = useState(false)
   const lieu = p.ceSoir ? lieuById(p.ceSoir) : undefined
-  const verrou = !premium
+  // Comme sur Tinder, les profils sont visibles gratuitement.
+  const verrou = false
+  void premium
 
   return (
     <Page label={`Profil de ${p.nom}`}>
@@ -127,7 +129,7 @@ export function ProfilPage({ id }: { id: string }) {
           </div>
         ) : (
           <div className="row" style={{ gap: 10 }}>
-            <button className="btn btn-ghost" aria-label="Envoyer une tarte aux fraises" style={{ width: 54, padding: 0 }} disabled={tartes.includes(p.id)} onClick={() => { tarte(p.id); notify(`Tarte aux fraises envoyée à ${p.nom}`) }}><Fraise width={24} height={24} style={{ color: '#ff5d6c' }} /></button>
+            <button className="btn btn-ghost" aria-label="Envoyer une tarte aux fraises" style={{ width: 54, padding: 0 }} disabled={tartes.includes(p.id)} onClick={() => { if (tarte(p.id)) notify(`Tarte aux fraises envoyée à ${p.nom}`); else open({ kind: 'limite', quoi: 'tartes' }) }}><Fraise width={24} height={24} style={{ color: '#ff5d6c' }} /></button>
             <button className="btn btn-primary" style={{ flex: 1 }} onClick={() => open({ kind: 'chat', id: p.id })}><MessageCircle size={19} />Écrire</button>
           </div>
         )}

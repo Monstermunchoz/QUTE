@@ -66,17 +66,23 @@ src/
 |---|---|
 | Upstash Redis (Storage > Create > Upstash) | Crée `KV_REST_API_URL` et `KV_REST_API_TOKEN` : catalogue et compteurs de clics |
 | `ADMIN_MOT_DE_PASSE` | Mot de passe de l'espace admin `/admin/` (10 caractères minimum) |
-| `PROMOS_DEMO=1` | Facultatif : montre les codes promo aux comptes QUTE+ de démo, tant que le paiement n'est pas branché |
+| `PROMOS_DEMO=1` | Facultatif : montre les codes promo aux comptes Premium de démo, tant que le paiement n'est pas branché |
 | `VITE_PAIEMENT` | `demo` (défaut). `ccbill`, `verotel`, `segpay` : préparés, non branchés |
 | `PAIEMENT_PRESTATAIRE` | Côté serveur, active le webhook `/api/paiement/webhook` (non écrit) |
 | `VITE_AGE`, `VITE_AGE_URL`, `AGE_SECRET` | Vérification d'âge par un prestataire tiers (non branchée) |
 
 ### Où est quoi
 
-- `src/offres.ts` : grille tarifaire unique (accueil, FAQ, fenêtre, appli, CGU).
+- `src/offres.ts` : prix et limites, source unique (accueil, FAQ, fenêtre, appli, CGU).
 - `api/` : fonctions Vercel. `boutique/catalogue` (public, sans codes), `boutique/go` (compte le clic puis redirige vers le lien d'affiliation), `boutique/promos` (QUTE+ seulement), `admin` (protégé).
 - `admin/` + `src/admin/` : ajouter ou retirer produits et marchands, codes promo, clics par produit, rayon et marchand.
 - `src/paiement/` : contrat `PrestatairePaiement` et un fichier par prestataire. Rien n'est branché.
 - `src/verification-age/` : contrat `PrestataireAge`, mode démo et adaptateur tiers en double anonymat.
 - `content/legal/*.md` → `python3 scripts/legal.py` : pages légales provisoires, à faire valider par un avocat.
 - `src/lib/notifications.ts` : aucune notification ne mentionne la boutique.
+
+## Modèle gratuit + Premium (comme Tinder)
+
+- Gratuit : 50 likes toutes les 12 h, 1 tarte aux fraises par jour, matchs et messages illimités, carte et soirées.
+- QUTE Premium, 9,99 €/mois, 1er mois offert : likes illimités, 5 tartes par jour, qui vous a liké, retour arrière, 1 boost par mois, mode fantôme, qui sera au club ce soir, photos privées, codes promo boutique.
+- Limites et prix : `src/offres.ts`. Compteurs : `src/lib/quota.ts` (stockés sur le téléphone en démo ; à recompter côté serveur quand les comptes existeront).

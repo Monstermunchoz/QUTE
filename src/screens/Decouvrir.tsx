@@ -1,6 +1,8 @@
 import { AnimatePresence, animate, motion, useMotionValue, useTransform, type PanInfo } from 'motion/react'
 import { memo, useMemo, useState } from 'react'
-import { BookOpen, EyeOff, Heart, LogOut, RotateCcw, X } from 'lucide-react'
+import { BookOpen, EyeOff, Heart, LogOut, RotateCcw, X, Zap } from 'lucide-react'
+import { dans, likesRestants, tartesRestantes } from '../lib/quota'
+import { LIMITES } from '../offres'
 import { Logo } from '../components/Logo'
 import { Portrait } from '../components/Portrait'
 import { Certif, Fraise } from '../components/icons'
@@ -17,7 +19,7 @@ type Dir = 'gauche' | 'droite' | 'haut'
 
 const ages = (p: Profil) => p.partenaires.map((x) => `${x.role} ${x.age}`).join(' · ')
 
-const SwipeCard = memo(function SwipeCard({ p, top, onDecide, flou }: { p: Profil; top: boolean; onDecide: (d: Dir) => void; flou: boolean }) {
+const SwipeCard = memo(function SwipeCard({ p, top, onDecide, flou }: { p: Profil; top: boolean; onDecide: (d: Dir) => boolean; flou: boolean }) {
   const open = useApp((s) => s.open)
   const monProfil = useApp((s) => s.profil)
   const pr = presence(p.vu)
@@ -30,9 +32,9 @@ const SwipeCard = memo(function SwipeCard({ p, top, onDecide, flou }: { p: Profi
   const tarteO = useTransform(y, [-130, -40], [1, 0])
 
   const onDragEnd = (_: unknown, i: PanInfo) => {
-    if (i.offset.y < -120 || i.velocity.y < -700) return onDecide('haut')
-    if (i.offset.x > 120 || i.velocity.x > 650) return onDecide('droite')
-    if (i.offset.x < -120 || i.velocity.x < -650) return onDecide('gauche')
+    const d: Dir | null = i.offset.y < -120 || i.velocity.y < -700 ? 'haut' : i.offset.x > 120 || i.velocity.x > 650 ? 'droite' : i.offset.x < -120 || i.velocity.x < -650 ? 'gauche' : null
+    if (d && onDecide(d)) return
+    // Geste refusé (limite gratuite atteinte) ou trop court : la carte revient au centre.
     animate(x, 0, { type: 'spring', stiffness: 500, damping: 32 })
     animate(y, 0, { type: 'spring', stiffness: 500, damping: 32 })
   }
@@ -98,7 +100,7 @@ const SwipeCard = memo(function SwipeCard({ p, top, onDecide, flou }: { p: Profi
 })
 
 export function Decouvrir() {
-  const { likes, passes, bloques, premium, floutage, discret, like, pass, tarte, undo, notify, setDiscret, setPanique, open } = useApp()
+  const { likes, passes, bloques, premium, floutage, discret, like, pass, tarte, undo, notify, setDiscret, setPanique, open, quota, boost, lancerBoost } = useApp()
   const recherche = useApp((s) => s.profil.recherche)
   const [filtre, setFiltre] = useState<Filtre | 'pourvous'>(recherche.length ? 'pourvous' : 'tous')
   const [ceSoir, setCeSoir] = useState(false)
@@ -109,15 +111,27 @@ export function Decouvrir() {
     return PROFILS.filter((p) => types.includes(p.type) && !likes.includes(p.id) && !passes.includes(p.id) && !bloques.includes(p.id) && (!ceSoir || p.ceSoir))
   }, [filtre, ceSoir, likes, passes, bloques, recherche])
 
-  const decide = (d: Dir) => {
+  const decide = (d: Dir): boolean => {
     const p = pile[0]
-    if (!p) return
+    if (!p) return false
     setDir(d)
+    if (d === 'droite' && !like(p.id)) { open({ kind: 'limite', quoi: 'likes' }); return false }
+    if (d === 'haut' && !tarte(p.id)) { open({ kind: 'limite', quoi: 'tartes' }); return false }
+    if (d === 'gauche') pass(p.id)
+    if (d === 'haut') notify(`Tarte aux fraises envoyée à ${p.nom}`)
     if ('vibrate' in navigator) navigator.vibrate?.(8)
-    if (d === 'droite') like(p.id)
-    else if (d === 'gauche') pass(p.id)
-    else { tarte(p.id); notify(`Tarte aux fraises envoyée à ${p.nom}`) }
+    return true
   }
+  const revenir = () => { if (!undo()) open({ kind: 'limite', quoi: 'retour' }) }
+  const booster = () => {
+    const r = lancerBoost()
+    if (r === 'premium') open({ kind: 'limite', quoi: 'boost' })
+    else if (r === 'deja') notify(boostActif ? `Boost en cours : encore ${dans(boost!.jusqua - Date.now())}` : 'Votre boost du mois est déjà utilisé')
+    else notify(`Boost lancé : vous êtes en tête pendant ${LIMITES.premium.dureeBoost} min`)
+  }
+  const boostActif = Boolean(boost && boost.jusqua > Date.now())
+  const restants = likesRestants(quota, premium)
+  const tartesDispo = tartesRestantes(quota, premium)
 
   const flou = floutage && !premium
 
@@ -137,6 +151,13 @@ export function Decouvrir() {
         {FILTRES.map((f) => <button key={f.id} className="chip" aria-pressed={filtre === f.id} onClick={() => setFiltre(f.id)}>{f.label}</button>)}
         <button className="chip" aria-pressed={ceSoir} onClick={() => setCeSoir(!ceSoir)}>Dispo ce soir</button>
       </div>
+      {(!premium || boostActif) && (
+        <p className="row pad" style={{ gap: 10, marginTop: 8, fontSize: 12.5, color: 'var(--muted)', fontWeight: 650 }}>
+          {!premium && <span>{restants} like{restants > 1 ? 's' : ''} · {tartesDispo} tarte{tartesDispo > 1 ? 's' : ''}</span>}
+          {boostActif && <span className="row" style={{ gap: 4, color: '#b28cff' }}><Zap size={13} fill="currentColor" />Boost actif</span>}
+          {!premium && <button onClick={() => open({ kind: 'premium' })} style={{ marginLeft: 'auto', color: 'var(--rose)', fontWeight: 750 }}>Sans limites</button>}
+        </p>
+      )}
 
       <div style={{ position: 'relative', flex: 1, margin: '14px 14px 0' }}>
         <AnimatePresence custom={dir}>
@@ -149,17 +170,18 @@ export function Decouvrir() {
             <div>
               <p className="h2">Plus personne dans les parages… pour l'instant</p>
               <p className="muted" style={{ marginTop: 8 }}>Élargissez vos critères, ou jetez un œil aux soirées de ce week-end.</p>
-              <button className="btn btn-ghost" style={{ marginTop: 18 }} onClick={() => { setFiltre('tous'); setCeSoir(false); undo() }}>Revoir le dernier profil</button>
+              <button className="btn btn-ghost" style={{ marginTop: 18 }} onClick={() => { setFiltre('tous'); setCeSoir(false); revenir() }}>Revoir le dernier profil</button>
             </div>
           </div>
         )}
       </div>
 
-      <div className="row" style={{ justifyContent: 'center', gap: 16, padding: '18px 0 calc(var(--safe-b) + 96px)' }}>
-        <ActionBtn label="Revenir" size={50} onClick={undo}><RotateCcw size={20} /></ActionBtn>
-        <ActionBtn label="Non merci" size={62} onClick={() => decide('gauche')}><X size={28} /></ActionBtn>
-        <ActionBtn label="Envoyer une tarte aux fraises" size={54} onClick={() => decide('haut')} tone="fraise"><Fraise width={26} height={26} style={{ color: '#ff5d6c' }} /></ActionBtn>
-        <ActionBtn label="J'ai envie" size={72} onClick={() => decide('droite')} tone="velours"><Heart size={30} fill="currentColor" /></ActionBtn>
+      <div className="row" style={{ justifyContent: 'center', gap: 'clamp(8px, 3vw, 14px)', padding: '18px 0 calc(var(--safe-b) + 96px)' }}>
+        <ActionBtn label="Revenir au profil précédent" size={46} onClick={revenir}><RotateCcw size={19} color="#f2b84b" /></ActionBtn>
+        <ActionBtn label="Non merci" size={60} onClick={() => decide('gauche')}><X size={27} /></ActionBtn>
+        <ActionBtn label="Envoyer une tarte aux fraises" size={50} onClick={() => decide('haut')} tone="fraise"><Fraise width={24} height={24} style={{ color: '#ff5d6c' }} /></ActionBtn>
+        <ActionBtn label="J'ai envie" size={68} onClick={() => decide('droite')} tone="velours"><Heart size={29} fill="currentColor" /></ActionBtn>
+        <ActionBtn label="Booster mon profil" size={46} onClick={booster}><Zap size={19} color="#b28cff" fill={boostActif ? '#b28cff' : 'none'} /></ActionBtn>
       </div>
     </div>
   )

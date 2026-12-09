@@ -6,7 +6,7 @@ export type Rayon = (typeof RAYONS)[number]
 export interface Marchand {
   id: string
   nom: string
-  /** Code promo réservé aux abonnés QUTE+ (jamais envoyé au catalogue public). */
+  /** Code promo réservé aux membres Premium (jamais envoyé au catalogue public). */
   codePromo?: string
   /** Détail du code : « -15 % dès 50 € », date de fin… */
   detailPromo?: string

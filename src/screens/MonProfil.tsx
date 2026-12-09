@@ -58,7 +58,7 @@ function Un({ options, valeur, set }: { options: readonly string[]; valeur: stri
 }
 
 export function MonProfilPage() {
-  const { profil: p, setProfil, pseudo, compte, notify } = useApp()
+  const { profil: p, setProfil, pseudo, compte, notify, premium, open } = useApp()
   const pc = completion(p)
   const setPart = (i: number, champ: string, v: string | number) =>
     setProfil({ partenaires: p.partenaires.map((x, j) => (j === i ? { ...x, [champ]: v } : x)) })
@@ -156,9 +156,9 @@ export function MonProfilPage() {
           <div className="card" style={{ overflow: 'hidden' }}>
             {([
               ['afficherEnLigne', 'Montrer quand je suis en ligne', 'Sinon, les autres voient seulement « actif récemment ».'],
-              ['fantome', 'Mode fantôme', 'Votre profil n’apparaît qu’aux personnes que vous avez likées.'],
+              ['fantome', 'Mode fantôme · Premium', 'Votre profil n’apparaît qu’aux personnes que vous avez likées.'],
             ] as const).map(([k, t, d]) => (
-              <button key={k} role="switch" aria-checked={p[k]} onClick={() => setProfil({ [k]: !p[k] })} className="row" style={{ width: '100%', padding: '14px 16px', textAlign: 'left', borderBottom: '1px solid var(--line)' }}>
+              <button key={k} role="switch" aria-checked={p[k]} onClick={() => (k === 'fantome' && !premium && !p[k] ? open({ kind: 'premium' }) : setProfil({ [k]: !p[k] }))} className="row" style={{ width: '100%', padding: '14px 16px', textAlign: 'left', borderBottom: '1px solid var(--line)' }}>
                 <span style={{ flex: 1 }}><span style={{ display: 'block', fontWeight: 650 }}>{t}</span><span className="muted" style={{ fontSize: 12.5 }}>{d}</span></span>
                 <span className="switch" aria-checked={p[k]} aria-hidden="true" />
               </button>

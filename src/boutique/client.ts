@@ -36,9 +36,9 @@ export async function chargerCatalogue(): Promise<CataloguePublic> {
   }
 }
 
-/** Codes promo, réservés aux abonnés QUTE+ (le serveur vérifie l'abonnement). */
-export async function chargerCodes(formule: 'qute' | 'plus' | null): Promise<CodePromo[]> {
-  if (formule !== 'plus') return []
+/** Codes promo, réservés aux membres Premium (le serveur vérifie l'abonnement). */
+export async function chargerCodes(formule: 'premium' | null): Promise<CodePromo[]> {
+  if (formule !== 'premium') return []
   try {
     const r = await fetch('/api/boutique/promos', { headers: { 'x-qute-formule': formule } })
     return r.ok ? ((await r.json()) as { codes: CodePromo[] }).codes : []
