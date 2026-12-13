@@ -3,7 +3,7 @@ description: Conditions d'utilisation de QUTE, gratuit, et conditions de vente d
 ---
 ## 1. Objet
 
-Les présentes conditions régissent l'utilisation du site qute.fr et de l'application QUTE, éditée par [Raison sociale], ainsi que la vente des abonnements.
+Les présentes conditions régissent l'utilisation du site qute.fr et de l'application QUTE, éditée par [Prénom Nom] EI, sous le nom commercial 404 Agency (SIRET 522 583 129 00021), ainsi que la vente des abonnements.
 
 ## 2. Accès au service
 

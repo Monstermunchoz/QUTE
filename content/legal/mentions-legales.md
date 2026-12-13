@@ -3,15 +3,21 @@ description: Éditeur, hébergeur et contacts du site et de l'application QUTE.
 ---
 ## Éditeur
 
-Le site qute.fr et l'application QUTE sont édités par **[Raison sociale]**, [forme juridique] au capital de [montant] €, immatriculée au RCS de [ville] sous le numéro [SIREN], dont le siège est situé [adresse complète].
+Le site qute.fr et l'application QUTE sont édités par [Prénom Nom], entrepreneur individuel (EI), exerçant sous le nom commercial « 404 Agency ». QUTE est une marque exploitée par 404 Agency.
 
-- Numéro de TVA intracommunautaire : [numéro]
-- Directeur ou directrice de la publication : [nom et prénom]
+- Adresse professionnelle : [numéro et rue], [code postal] Lyon
+- SIREN : 522 583 129 · SIRET : 522 583 129 00021
+- TVA non applicable, art. 293 B du CGI
 - Contact : contact@qute.fr
+- Directeur de la publication : [Prénom Nom]
+
+## Hébergement
+
+Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis. Site : vercel.com.
 
 ## Conception et réalisation
 
-Site et application conçus par [404 Agency](https://404agency.fr).
+Site et application conçus et édités par [404 Agency](https://404agency.fr).
 
 ## Hébergement
 

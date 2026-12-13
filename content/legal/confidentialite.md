@@ -9,7 +9,7 @@ description: Quelles données QUTE collecte, pourquoi, combien de temps, et comm
 
 ## Responsable du traitement
 
-[Raison sociale], [adresse]. Contact données personnelles : dpo@qute.fr.
+[Prénom Nom] EI, sous le nom commercial 404 Agency, [adresse] à Lyon, SIRET 522 583 129 00021. Contact données personnelles : dpo@qute.fr.
 
 ## Données collectées
 
