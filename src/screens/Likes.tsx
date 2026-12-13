@@ -22,7 +22,7 @@ export function Likes() {
         {liste.length === 0 ? (
           <p className="muted pad" style={{ marginTop: 30, textAlign: 'center' }}>Pas de nouveau like pour l’instant. Complétez votre profil pour en recevoir plus.</p>
         ) : (
-          <div className="pad" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10, marginTop: 18 }}>
+          <div className="pad likes-grille" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10, marginTop: 18 }}>
             {liste.map((p) => (
               <button key={p.id} onClick={() => (premium ? open({ kind: 'profil', id: p.id }) : open({ kind: 'limite', quoi: 'likesvous' }))}
                 aria-label={premium ? `Voir le profil de ${p.nom}` : 'Profil masqué : réservé au Premium'}

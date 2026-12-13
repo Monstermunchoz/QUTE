@@ -12,6 +12,7 @@ import { Charte, Confidentialite, Lexique, Panique, Premium, LimiteSheet } from 
 import { ProfilPage } from './screens/ProfilPage'
 import { MonProfilPage } from './screens/MonProfil'
 import { Boutique } from './screens/Boutique'
+import { PanneauBureau } from './components/PanneauBureau'
 import { Explorer } from './screens/Explorer'
 import { Likes } from './screens/Likes'
 import { MatchEcran } from './screens/MatchEcran'
@@ -79,9 +80,12 @@ export function App() {
     return () => document.removeEventListener('visibilitychange', f)
   }, [])
 
-  const Ecran = ECRANS[tab]
+  const bureau = useBureau()
+  // Sur grand écran, les messages vivent dans le panneau de gauche : l'onglet Messages montre le swipe.
+  const Ecran = ECRANS[bureau && tab === 'messages' ? 'decouvrir' : tab]
+  const nbLikes = premium ? 0 : ilsVousOntLike([...likes, ...passes], bloques).length
 
-  return (
+  const coque = (
     <div className="shell">
       {!onboarded ? (
         <Onboarding />
@@ -92,7 +96,7 @@ export function App() {
               <Ecran />
             </motion.div>
           </AnimatePresence>
-          <TabBar nonLus={nonLus()} likes={premium ? 0 : ilsVousOntLike([...likes, ...passes], bloques).length} />
+          {!bureau && <TabBar nonLus={nonLus()} likes={nbLikes} />}
           <AnimatePresence>
             {overlays.map((o, i) => (
               <div key={`${o.kind}-${'id' in o ? o.id : ''}-${i}`} className="couche" style={{ zIndex: 40 + i }}><OverlayView o={o} /></div>
@@ -104,4 +108,24 @@ export function App() {
       {panique && <Panique />}
     </div>
   )
+
+  return bureau && onboarded ? (
+    <div className="bureau" data-tab={tab}>
+      <PanneauBureau likes={nbLikes} />
+      {coque}
+    </div>
+  ) : coque
+}
+
+/** Vrai sur un écran d'ordinateur (au moins 1024 px de large). */
+function useBureau() {
+  const q = '(min-width: 1024px)'
+  const [b, setB] = useState(() => matchMedia(q).matches)
+  useEffect(() => {
+    const m = matchMedia(q)
+    const f = () => setB(m.matches)
+    m.addEventListener('change', f)
+    return () => m.removeEventListener('change', f)
+  }, [])
+  return b
 }

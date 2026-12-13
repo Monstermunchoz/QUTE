@@ -159,7 +159,7 @@ export function Decouvrir() {
 
   return (
     <div className="screen" style={{ paddingTop: 'var(--safe-t)' }}>
-      <header className="row" style={{ justifyContent: 'space-between', height: 56, padding: '0 14px 0 18px', flex: 'none' }}>
+      <header className="row decouvrir-tete" style={{ justifyContent: 'space-between', height: 56, padding: '0 14px 0 18px', flex: 'none' }}>
         <Logo />
         <div className="row" style={{ gap: 4 }}>
           <button className="icone-entete" aria-label={discret ? 'Désactiver le mode discret' : 'Activer le mode discret'} aria-pressed={discret} onClick={() => { setDiscret(!discret); notify(discret ? 'Mode discret désactivé' : 'Mode discret : tout est flouté') }} style={discret ? { color: 'var(--velours-hi)' } : undefined}><EyeOff size={22} /></button>
@@ -171,7 +171,7 @@ export function Decouvrir() {
         </div>
       </header>
 
-      <div style={{ position: 'relative', flex: 1, margin: '0 8px calc(var(--safe-b) + 66px)' }}>
+      <div className="decouvrir-pile" style={{ position: 'relative', flex: 1, margin: '0 8px calc(var(--safe-b) + 66px)' }}>
         <AnimatePresence custom={dir}>
           {pile.slice(0, 2).reverse().map((p, i, arr) => (
             <SwipeCard key={p.id} p={p} top={i === arr.length - 1} onDecide={decide} flou={discret} />
