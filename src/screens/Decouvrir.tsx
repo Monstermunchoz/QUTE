@@ -1,7 +1,7 @@
 import { AnimatePresence, animate, motion, useMotionValue, useTransform, type PanInfo } from 'motion/react'
 import { memo, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ArrowUp, EyeOff, Heart, LogOut, MapPin, RotateCcw, SlidersHorizontal, X, Zap } from 'lucide-react'
+import { ArrowUp, Camera, EyeOff, Heart, LogOut, MapPin, RotateCcw, SlidersHorizontal, X, Zap } from 'lucide-react'
 import { dans, likesRestants, tartesRestantes } from '../lib/quota'
 import { LIMITES } from '../offres'
 import { Logo } from '../components/Logo'
@@ -153,6 +153,7 @@ export function Decouvrir() {
     else if (r === 'deja') notify(boostActif ? `Boost en cours : encore ${dans(boost!.jusqua - Date.now())}` : 'Votre boost du mois est déjà utilisé')
     else notify(`Boost lancé : ${LIMITES.premium.dureeBoost} min en tête, avec la mention « Mis en avant »`)
   }
+  const sansPhoto = useApp((s) => s.photos.publiques.length === 0)
   const restants = likesRestants(quota, premium)
   const tartesDispo = tartesRestantes(quota, premium)
   const filtreActif = filtre !== (recherche.length ? 'pourvous' : 'tous') || ceSoir
@@ -171,6 +172,11 @@ export function Decouvrir() {
         </div>
       </header>
 
+      {sansPhoto && (
+        <button className="decouvrir-tete row" onClick={() => open({ kind: 'monprofil' })} style={{ gap: 10, margin: '0 10px 8px', padding: '10px 14px', borderRadius: 14, background: 'rgba(196,30,58,.14)', border: '1px solid rgba(226,58,89,.45)', textAlign: 'left', fontSize: 13.5, fontWeight: 650 }}>
+          <Camera size={18} color="var(--velours-hi)" />Ajoutez votre photo : sans elle, personne ne vous voit.
+        </button>
+      )}
       <div className="decouvrir-pile" style={{ position: 'relative', flex: 1, margin: '0 8px calc(var(--safe-b) + 66px)' }}>
         <AnimatePresence custom={dir}>
           {pile.slice(0, 2).reverse().map((p, i, arr) => (

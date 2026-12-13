@@ -1,6 +1,7 @@
 import { motion } from 'motion/react'
 import { useState } from 'react'
 import { Send } from 'lucide-react'
+import { MaPhoto } from '../components/MaPhoto'
 import { Portrait } from '../components/Portrait'
 import { profilById } from '../data/profiles'
 import { useApp } from '../store/useApp'
@@ -8,7 +9,7 @@ import { useApp } from '../store/useApp'
 /** « C'est un match ! » plein écran, comme chez Tinder, avec un premier message possible tout de suite. */
 export function MatchEcran({ id }: { id: string }) {
   const p = profilById(id)!
-  const { compte, discret, notify, open, tartes } = useApp()
+  const { discret, notify, open, tartes } = useApp()
   const [mot, setMot] = useState('')
   const continuer = () => history.back()
   const envoyer = (e: React.FormEvent) => {
@@ -27,7 +28,7 @@ export function MatchEcran({ id }: { id: string }) {
       <p className="match-sous">{p.nom} {tartes.includes(id) ? 'a craqué pour votre tarte aux fraises' : 'vous a liké aussi'}.</p>
       <div className="match-photos">
         <motion.span initial={{ x: -80, rotate: -14, opacity: 0 }} animate={{ x: 0, rotate: -8, opacity: 1 }} transition={{ type: 'spring', stiffness: 200, damping: 18, delay: 0.2 }}>
-          <Portrait teinte={350} personnes={compte === 'couple' ? 2 : 1} flou={discret} />
+          <MaPhoto />
         </motion.span>
         <motion.span initial={{ x: 80, rotate: 14, opacity: 0 }} animate={{ x: 0, rotate: 8, opacity: 1 }} transition={{ type: 'spring', stiffness: 200, damping: 18, delay: 0.3 }}>
           <Portrait teinte={p.teinte} personnes={p.partenaires.length} flou={discret} />

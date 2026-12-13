@@ -1,3 +1,4 @@
+import { AlbumPrive, AlbumPublic } from '../components/Albums'
 import type { ReactNode } from 'react'
 import { ArrowLeft, Check } from 'lucide-react'
 import { Page } from '../components/Sheet'
@@ -7,7 +8,7 @@ import { useApp, type Avis, type MonProfil } from '../store/useApp'
 import { RangeDouble, RangeSimple } from '../components/RangeDouble'
 
 /** Pourcentage de profil rempli : sert à motiver sans culpabiliser. */
-export function completion(p: MonProfil) {
+export function completion(p: MonProfil, nbPhotos = 0) {
   const part = (f: (x: MonProfil['partenaires'][number]) => unknown) => p.partenaires.filter(f).length / p.partenaires.length
   const pts = [
     part((x) => x.age),
@@ -21,6 +22,8 @@ export function completion(p: MonProfil) {
     p.dispo.length ? 1 : 0,
     p.ou.length ? 1 : 0,
     p.experience ? 1 : 0,
+    nbPhotos > 0 ? 1 : 0,
+    Math.min(1, nbPhotos / 3),
   ]
   return Math.round((pts.reduce((a, b) => a + b, 0) / pts.length) * 100)
 }
@@ -59,7 +62,8 @@ function Un({ options, valeur, set }: { options: readonly string[]; valeur: stri
 
 export function MonProfilPage() {
   const { profil: p, setProfil, pseudo, compte, notify, premium, open } = useApp()
-  const pc = completion(p)
+  const nbPhotos = useApp((s) => s.photos.publiques.length)
+  const pc = completion(p, nbPhotos)
   const setPart = (i: number, champ: string, v: string | number) =>
     setProfil({ partenaires: p.partenaires.map((x, j) => (j === i ? { ...x, [champ]: v } : x)) })
 
@@ -78,6 +82,12 @@ export function MonProfilPage() {
       <div className="scroll pad" style={{ paddingBottom: 'calc(var(--safe-b) + 40px)' }}>
         <p className="muted" style={{ marginTop: 18, fontSize: 14 }}>Un profil complet reçoit bien plus de réponses. Rien n'est obligatoire, et tout se modifie à tout moment.</p>
 
+        <Bloc titre="Album public" sous="Obligatoire : au moins une photo.">
+          <AlbumPublic intro={false} />
+        </Bloc>
+        <Bloc titre="Album privé" sous="Seuls les membres que vous choisissez peuvent l’ouvrir.">
+          <AlbumPrive />
+        </Bloc>
         <Bloc titre={compte === 'couple' ? 'Qui êtes-vous, tous les deux ?' : 'Qui êtes-vous ?'}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             {p.partenaires.map((x, i) => (

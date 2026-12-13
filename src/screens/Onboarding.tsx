@@ -1,3 +1,4 @@
+import { AlbumPublic } from '../components/Albums'
 import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
 import { ArrowLeft, Check, Loader2, ShieldCheck } from 'lucide-react'
@@ -47,14 +48,15 @@ export function Onboarding() {
     setErreurAge(r.statut === 'refuse' ? 'La vérification n’a pas confirmé la majorité. QUTE est réservé aux adultes.' : r.raison)
   }
   const tousVerifies = personnes.every((_, i) => preuves[i])
+  const nbPhotos = useApp((st) => st.photos.publiques.length)
 
   return (
     <div className="screen" style={{ paddingTop: 'calc(var(--safe-t) + 16px)' }}>
       {step > 0 && (
         <div className="pad row" style={{ justifyContent: 'space-between', height: 52 }}>
           <button className="icon-btn" aria-label="Étape précédente" onClick={() => go(step - 1)}><ArrowLeft size={20} /></button>
-          <div className="row" style={{ gap: 6 }} aria-label={`Étape ${step} sur 4`}>
-            {[1, 2, 3, 4].map((i) => <span key={i} style={{ width: i === step ? 22 : 7, height: 7, borderRadius: 4, background: i <= step ? 'var(--velours-hi)' : 'var(--line-2)', transition: 'width .3s var(--ease)' }} />)}
+          <div className="row" style={{ gap: 6 }} aria-label={`Étape ${step} sur 5`}>
+            {[1, 2, 3, 4, 5].map((i) => <span key={i} style={{ width: i === step ? 22 : 7, height: 7, borderRadius: 4, background: i <= step ? 'var(--velours-hi)' : 'var(--line-2)', transition: 'width .3s var(--ease)' }} />)}
           </div>
           <span style={{ width: 44 }} />
         </div>
@@ -162,7 +164,16 @@ export function Onboarding() {
               </div>
               {erreurAge && <p role="alert" style={{ color: 'var(--velours-hi)', fontSize: 14, marginTop: 12 }}>{erreurAge}</p>}
               {!verificationReelle && <p className="faint" style={{ fontSize: 12, marginTop: 12 }}>Démo : aucune vérification réelle n'est effectuée pour l'instant.</p>}
-              <button className="btn btn-primary btn-block" style={{ marginTop: 22 }} disabled={!tousVerifies} onClick={() => compte && finish({ compte, pseudo: pseudo.trim(), envies, consentements: c, ageVerifie: { methode, date: new Date().toISOString(), preuves } })}>Entrer dans QUTE</button>
+              <button className="btn btn-primary btn-block" style={{ marginTop: 22 }} disabled={!tousVerifies} onClick={() => go(5)}>Continuer</button>
+            </div>
+          )}
+
+          {step === 5 && (
+            <div className="scroll pad" style={{ paddingTop: 18, paddingBottom: 30 }}>
+              <h1 className="h1">{compte === 'couple' ? 'Votre photo de couple' : 'Votre photo'}</h1>
+              <p className="muted" style={{ marginTop: 8 }}>Une photo au moins est obligatoire pour apparaître dans QUTE. Visage, silhouette, détail : à vous de choisir, tant qu’il n’y a pas de nudité. Vous pourrez ajouter un album privé ensuite.</p>
+              <div style={{ marginTop: 20 }}><AlbumPublic intro={false} /></div>
+              <button className="btn btn-primary btn-block" style={{ marginTop: 26 }} disabled={nbPhotos === 0} onClick={() => compte && finish({ compte, pseudo: pseudo.trim(), envies, consentements: c, ageVerifie: { methode, date: new Date().toISOString(), preuves } })}>Entrer dans QUTE</button>
             </div>
           )}
         </motion.div>

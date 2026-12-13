@@ -1,5 +1,5 @@
 import { Compass, Crown, Flame, Sparkles } from 'lucide-react'
-import { Portrait } from './Portrait'
+import { MaPhoto } from './MaPhoto'
 import { Messages } from '../screens/Messages'
 import { useApp, type Tab } from '../store/useApp'
 
@@ -8,7 +8,7 @@ import { useApp, type Tab } from '../store/useApp'
  * les raccourcis, les nouveaux matchs et les conversations. Le swipe reste au centre.
  */
 export function PanneauBureau({ likes }: { likes: number }) {
-  const { tab, setTab, open, pseudo, compte, discret, premium } = useApp()
+  const { tab, setTab, open, pseudo, premium } = useApp()
   const raccourcis: { id: Tab; label: string; Icon: typeof Flame; badge?: number }[] = [
     { id: 'decouvrir', label: 'Découvrir', Icon: Flame },
     { id: 'explorer', label: 'Lieux et soirées', Icon: Compass },
@@ -18,7 +18,7 @@ export function PanneauBureau({ likes }: { likes: number }) {
     <aside className="panneau" aria-label="Mon espace">
       <header className="panneau-tete">
         <button className="panneau-moi" onClick={() => setTab('moi')} aria-current={tab === 'moi' ? 'page' : undefined}>
-          <span className="panneau-avatar"><Portrait teinte={350} personnes={compte === 'couple' ? 2 : 1} flou={discret} /></span>
+          <span className="panneau-avatar"><MaPhoto /></span>
           <span style={{ minWidth: 0 }}>
             <span style={{ display: 'block', fontWeight: 800, fontSize: 16, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{pseudo || 'Mon profil'}</span>
             <span style={{ display: 'block', fontSize: 12.5, opacity: 0.85 }}>{premium ? 'Premium' : 'Voir mon profil'}</span>

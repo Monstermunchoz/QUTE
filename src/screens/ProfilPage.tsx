@@ -12,7 +12,7 @@ import { useApp } from '../store/useApp'
 
 export function ProfilPage({ id }: { id: string }) {
   const p = profilById(id)!
-  const { premium, discret, open, bloquer, notify, tarte, tartes, profil, matchs } = useApp()
+  const { premium, discret, open, bloquer, notify, tarte, tartes, profil, matchs, demandesAlbum, demanderAlbum } = useApp()
   const pr = presence(p.vu)
   const compat = compatibilite(profil, p)
   const [menu, setMenu] = useState(false)
@@ -109,7 +109,22 @@ export function ProfilPage({ id }: { id: string }) {
             </button>
           )}
 
-          <p className="faint" style={{ fontSize: 12.5 }}>Albums privés : vous pouvez demander l'accès, {p.nom} accepte ou refuse. Une capture d’écran reste toujours possible.</p>
+          {p.privees > 0 && (
+            <div className="card" style={{ padding: 16, display: 'flex', gap: 14, alignItems: 'center' }}>
+              <span style={{ position: 'relative', width: 64, height: 84, flex: 'none', borderRadius: 12, overflow: 'hidden' }}>
+                <Portrait teinte={(p.teinte + 40) % 360} personnes={p.partenaires.length} flou />
+                <span style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: '#fff' }}><Lock size={20} /></span>
+              </span>
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <span style={{ display: 'block', fontWeight: 750 }}>Album privé · {p.privees} photo{p.privees > 1 ? 's' : ''}</span>
+                <span className="muted" style={{ display: 'block', fontSize: 13, marginTop: 2 }}>{p.nom} choisit qui peut l’ouvrir.</span>
+                {demandesAlbum.includes(p.id)
+                  ? <span style={{ display: 'block', fontSize: 13, fontWeight: 700, color: 'var(--ok)', marginTop: 8 }}>Demande envoyée</span>
+                  : <button className="btn btn-light" style={{ height: 38, padding: '0 14px', fontSize: 13.5, marginTop: 8 }} onClick={() => { demanderAlbum(p.id); notify(`Demande envoyée à ${p.nom}`) }}>Demander l’accès</button>}
+              </span>
+            </div>
+          )}
+          <p className="faint" style={{ fontSize: 12.5, marginTop: 10 }}>Une capture d’écran reste toujours possible.</p>
           <div className="row" style={{ gap: 10, marginTop: 22 }}>
             <button className="btn btn-ghost" style={{ flex: 1, fontSize: 14 }} onClick={() => open({ kind: 'signaler', id: p.id })}><Flag size={16} />Signaler</button>
             <button className="btn btn-ghost" style={{ flex: 1, fontSize: 14, color: 'var(--rose)' }} onClick={() => { bloquer(p.id); notify(`${p.nom} est bloqué·e`) }}><Ban size={16} />Bloquer</button>

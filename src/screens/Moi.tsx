@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { chargerCatalogue } from '../boutique/client'
 import { BookOpen, ChevronRight, Crown, Download, Globe, EyeOff, FileText, HeartHandshake, LogOut, MapPin, Pencil, ShoppingBag, SlidersHorizontal, Moon, ShieldCheck, Sun, SunMoon, Trash2 } from 'lucide-react'
 import { Logo } from '../components/Logo'
-import { Portrait } from '../components/Portrait'
+import { MaPhoto } from '../components/MaPhoto'
 import { completion } from './MonProfil'
 import { estInstallee } from '../lib/pwa'
 import { useApp } from '../store/useApp'
@@ -40,13 +40,13 @@ export function Moi() {
 
         {/* En-tête façon Tinder : photo ronde, anneau de complétion, trois boutons ronds */}
         <div style={{ textAlign: 'center', marginTop: 18 }}>
-          <button onClick={() => s.open({ kind: 'monprofil' })} aria-label={`Modifier mon profil, complété à ${completion(s.profil)} %`} style={{ position: 'relative', display: 'inline-block', width: 132, height: 132 }}>
+          <button onClick={() => s.open({ kind: 'monprofil' })} aria-label={`Modifier mon profil, complété à ${completion(s.profil, s.photos.publiques.length)} %`} style={{ position: 'relative', display: 'inline-block', width: 132, height: 132 }}>
             <svg viewBox="0 0 132 132" width="132" height="132" style={{ position: 'absolute', inset: 0, transform: 'rotate(-90deg)' }} aria-hidden="true">
               <circle cx="66" cy="66" r="62" fill="none" stroke="var(--line-2)" strokeWidth="5" />
-              <circle cx="66" cy="66" r="62" fill="none" stroke="var(--velours-hi)" strokeWidth="5" strokeLinecap="round" strokeDasharray={`${(completion(s.profil) / 100) * 389.6} 389.6`} />
+              <circle cx="66" cy="66" r="62" fill="none" stroke="var(--velours-hi)" strokeWidth="5" strokeLinecap="round" strokeDasharray={`${(completion(s.profil, s.photos.publiques.length) / 100) * 389.6} 389.6`} />
             </svg>
-            <span style={{ position: 'absolute', inset: 9, borderRadius: '50%', overflow: 'hidden' }}><Portrait teinte={350} personnes={s.compte === 'couple' ? 2 : 1} flou={s.discret} /></span>
-            <span style={{ position: 'absolute', left: '50%', bottom: -10, transform: 'translateX(-50%)', padding: '3px 10px', borderRadius: 999, background: 'var(--velours-hi)', color: '#fff', fontSize: 12, fontWeight: 800 }}>{completion(s.profil)} %</span>
+            <span style={{ position: 'absolute', inset: 9, borderRadius: '50%', overflow: 'hidden' }}><MaPhoto /></span>
+            <span style={{ position: 'absolute', left: '50%', bottom: -10, transform: 'translateX(-50%)', padding: '3px 10px', borderRadius: 999, background: 'var(--velours-hi)', color: '#fff', fontSize: 12, fontWeight: 800 }}>{completion(s.profil, s.photos.publiques.length)} %</span>
           </button>
           <h1 style={{ fontSize: 26, fontWeight: 800, marginTop: 20 }}>{s.pseudo || 'Mon profil'}</h1>
           <p className="muted" style={{ fontSize: 14, marginTop: 2 }}>{s.compte ? LIBELLE[s.compte] : ''}{s.premium ? ' · Premium' : ''}</p>

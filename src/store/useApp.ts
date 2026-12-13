@@ -85,6 +85,15 @@ type State = {
   setExplorer: (v: VueExplorer) => void
   /** Likes réciproques. */
   matchs: string[]
+  /** Mes photos (images 3:4 compressées). L'album public doit en contenir au moins une. */
+  photos: { publiques: string[]; privees: string[]; acces: string[] }
+  ajouterPhoto: (album: 'publiques' | 'privees', img: string, index?: number) => void
+  retirerPhoto: (album: 'publiques' | 'privees', index: number) => void
+  photoPrincipale: (index: number) => void
+  basculerAcces: (id: string) => void
+  /** Demandes d'accès aux albums privés d'autres membres (démo). */
+  demandesAlbum: string[]
+  demanderAlbum: (id: string) => void
   overlays: Overlay[]
   likes: string[]
   passes: string[]
@@ -146,6 +155,8 @@ const initial = {
   tab: 'decouvrir' as Tab,
   explorer: 'lieux' as VueExplorer,
   matchs: [] as string[],
+  photos: { publiques: [] as string[], privees: [] as string[], acces: [] as string[] },
+  demandesAlbum: [] as string[],
   overlays: [] as Overlay[],
   likes: [],
   passes: [],
@@ -176,6 +187,30 @@ export const useApp = create<State>()(
       setProfil: (p) => set({ profil: { ...get().profil, ...p } }),
       setTab: (tab) => set({ tab, overlays: [] }),
       setExplorer: (explorer) => set({ explorer }),
+      ajouterPhoto: (album, img, index) => {
+        const ph = get().photos
+        const l = [...ph[album]]
+        if (index !== undefined && index < l.length) l[index] = img
+        else l.push(img)
+        set({ photos: { ...ph, [album]: l.slice(0, album === 'publiques' ? 6 : 9) } })
+      },
+      retirerPhoto: (album, index) => {
+        const ph = get().photos
+        // L'album public garde toujours au moins une photo.
+        if (album === 'publiques' && ph.publiques.length <= 1) return
+        set({ photos: { ...ph, [album]: ph[album].filter((_, i) => i !== index) } })
+      },
+      photoPrincipale: (index) => {
+        const ph = get().photos
+        const l = [...ph.publiques]
+        const [p] = l.splice(index, 1)
+        set({ photos: { ...ph, publiques: [p, ...l] } })
+      },
+      basculerAcces: (id) => {
+        const ph = get().photos
+        set({ photos: { ...ph, acces: ph.acces.includes(id) ? ph.acces.filter((x) => x !== id) : [...ph.acces, id] } })
+      },
+      demanderAlbum: (id) => set({ demandesAlbum: [...new Set([...get().demandesAlbum, id])] }),
       open: (o) => {
         history.pushState({ overlay: true }, '')
         set({ overlays: [...get().overlays, o] })
@@ -256,7 +291,7 @@ export const useApp = create<State>()(
         const formule = p.premium ? 'premium' as const : null
         // Anciens onglets Lieux et Soirées : regroupés dans Explorer.
         const tab = (['lieux', 'soirees'] as unknown[]).includes(p.tab) ? 'explorer' as const : p.tab
-        return { ...current, ...p, profil, formule, tab: tab ?? 'decouvrir', quota: p.quota ?? quotaVide(), matchs: p.matchs ?? [] }
+        return { ...current, ...p, profil, formule, tab: tab ?? 'decouvrir', quota: p.quota ?? quotaVide(), matchs: p.matchs ?? [], photos: p.photos ?? current.photos, demandesAlbum: p.demandesAlbum ?? [] }
       },
       partialize: (s) => {
         const { overlays: _o, toast: _t, panique: _p, ...rest } = s
