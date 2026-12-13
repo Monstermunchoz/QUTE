@@ -83,6 +83,6 @@ src/
 
 ## Modèle gratuit + Premium (comme Tinder)
 
-- Gratuit : 50 likes toutes les 12 h, 1 tarte aux fraises par jour, matchs et messages illimités, carte et soirées.
+- Gratuit : 30 likes par jour, 1 tarte aux fraises par jour, messages illimités avec ses matchs, carte et soirées.
 - QUTE Premium, 9,99 €/mois, 1er mois offert : likes illimités, 5 tartes par jour, qui vous a liké, retour arrière, 1 boost par mois, mode fantôme, qui sera au club ce soir, photos privées, codes promo boutique.
 - Limites et prix : `src/offres.ts`. Compteurs : `src/lib/quota.ts` (stockés sur le téléphone en démo ; à recompter côté serveur quand les comptes existeront).

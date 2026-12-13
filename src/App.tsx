@@ -5,20 +5,23 @@ import { Toast } from './components/Toast'
 import { Chat } from './screens/Chat'
 import { Decouvrir } from './screens/Decouvrir'
 import { LieuSheet } from './screens/LieuSheet'
-import { Lieux } from './screens/Lieux'
 import { Messages, nonLus } from './screens/Messages'
 import { Moi } from './screens/Moi'
 import { Onboarding } from './screens/Onboarding'
 import { Charte, Confidentialite, Lexique, Panique, Premium, LimiteSheet } from './screens/Pages'
 import { ProfilPage } from './screens/ProfilPage'
 import { MonProfilPage } from './screens/MonProfil'
-import { Soirees } from './screens/Soirees'
 import { Boutique } from './screens/Boutique'
+import { Explorer } from './screens/Explorer'
+import { Likes } from './screens/Likes'
+import { MatchEcran } from './screens/MatchEcran'
+import { ilsVousOntLike } from './data/attirances'
 import { SignalerSheet } from './screens/SignalerSheet'
 import { SoireeSheet } from './screens/SoireeSheet'
 import { useApp, type Overlay, type Tab } from './store/useApp'
+import { ecouterRetourAndroid, preparerNatif } from './natif'
 
-const ECRANS: Record<Tab, () => React.JSX.Element> = { decouvrir: Decouvrir, lieux: Lieux, soirees: Soirees, messages: Messages, moi: Moi }
+const ECRANS: Record<Tab, () => React.JSX.Element> = { decouvrir: Decouvrir, explorer: Explorer, likes: Likes, messages: Messages, moi: Moi }
 
 function useTheme() {
   const theme = useApp((s) => s.theme)
@@ -47,6 +50,7 @@ function OverlayView({ o }: { o: Overlay }) {
     case 'lexique': return <Lexique />
     case 'boutique': return <Boutique />
     case 'limite': return <LimiteSheet quoi={o.quoi} />
+    case 'match': return <MatchEcran id={o.id} />
     case 'charte': return <Charte />
     case 'monprofil': return <MonProfilPage />
     case 'confidentialite': return <Confidentialite />
@@ -55,7 +59,11 @@ function OverlayView({ o }: { o: Overlay }) {
 
 export function App() {
   useTheme()
-  const { onboarded, tab, overlays, close, panique } = useApp()
+  const { onboarded, tab, overlays, close, panique, premium, likes, passes, bloques } = useApp()
+
+  // Appli native : bouton retour d'Android, barre d'état, écran de lancement.
+  useEffect(() => ecouterRetourAndroid(() => { if (!useApp.getState().overlays.length) return false; history.back(); return true }), [])
+  useEffect(() => preparerNatif(true), [])
 
   // Le bouton « retour » du téléphone ferme la dernière fenêtre ouverte.
   useEffect(() => {
@@ -84,7 +92,7 @@ export function App() {
               <Ecran />
             </motion.div>
           </AnimatePresence>
-          <TabBar nonLus={nonLus()} />
+          <TabBar nonLus={nonLus()} likes={premium ? 0 : ilsVousOntLike([...likes, ...passes], bloques).length} />
           <AnimatePresence>
             {overlays.map((o, i) => (
               <div key={`${o.kind}-${'id' in o ? o.id : ''}-${i}`} className="couche" style={{ zIndex: 40 + i }}><OverlayView o={o} /></div>

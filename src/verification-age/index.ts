@@ -1,13 +1,14 @@
 /**
  * Point d'entrée unique de la vérification d'âge. L'inscription n'importe que ce fichier :
  * changer de prestataire ne touche pas les écrans.
- * Choix : VITE_AGE (demo ou tiers). Par défaut : demo.
+ * Choix : VITE_AGE (demo, tiers ou stores). Par défaut : demo.
  */
 import { demo } from './prestataires/demo'
+import { stores } from './prestataires/stores'
 import { tiers } from './prestataires/tiers'
 import type { MethodeAge, PrestataireAge } from './types'
 
-const PRESTATAIRES: Record<string, PrestataireAge> = { demo, tiers }
+const PRESTATAIRES: Record<string, PrestataireAge> = { demo, tiers, stores }
 export const verificateur: PrestataireAge = PRESTATAIRES[import.meta.env.VITE_AGE ?? 'demo'] ?? demo
 export const verificationReelle = verificateur.disponible
 

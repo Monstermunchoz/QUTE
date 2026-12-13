@@ -24,7 +24,7 @@ function ajouterAuCalendrier(titre: string, date: string, heure: string | undefi
 /** Fiche d'une soirée : tout ce qu'il faut savoir, sans quitter l'appli. */
 export function SoireeSheet({ id }: { id: string }) {
   const s = SOIREES.find((x) => x.id === id)!
-  const { participe, toggleParticipe, notify, open, premium, discret } = useApp()
+  const { participe, toggleParticipe, notify, open, premium, discret, matchs } = useApp()
   const d = jourSoiree(s.date)
   const lieu = s.lieuId ? lieuById(s.lieuId) : undefined
   const j = participe.includes(s.id)
@@ -32,7 +32,8 @@ export function SoireeSheet({ id }: { id: string }) {
   const it = lieu ? itineraires(lieu) : null
   const adresse = s.adresse ?? lieu?.adresse
   const nb = (Number(s.id.replace(/\D/g, '')) % 25) + 6 + (j ? 1 : 0)
-  const membres = PROFILS.slice(Number(s.id.replace(/\D/g, '')) % 5).slice(0, 4)
+  // Seuls vos matchs qui ont choisi de partager cette sortie apparaissent.
+  const membres = PROFILS.slice(Number(s.id.replace(/\D/g, '')) % 5).slice(0, 4).filter((p) => matchs.includes(p.id))
 
   const partager = async () => {
     const texte = `${s.titre} · ${d.long} · ${s.lieu}, ${s.ville}`
@@ -63,7 +64,7 @@ export function SoireeSheet({ id }: { id: string }) {
           {s.pour && <p className="tag tag-peut" style={{ marginTop: 12 }}><Users size={13} />{s.pour}</p>}
 
           <div className="row" style={{ gap: 10, marginTop: 20 }}>
-            <button className={`btn ${j ? 'btn-light' : 'btn-primary'}`} style={{ flex: 1 }} aria-pressed={j} onClick={() => { toggleParticipe(s.id); notify(j ? 'Retiré de vos sorties' : 'Noté ! Vos matchs verront que vous y allez.') }}>
+            <button className={`btn ${j ? 'btn-light' : 'btn-primary'}`} style={{ flex: 1 }} aria-pressed={j} onClick={() => { toggleParticipe(s.id); notify(j ? 'Retiré de vos sorties' : useApp.getState().partageSorties === 'matchs' ? 'Noté ! Vos matchs le voient.' : 'Noté, pour vous seul. Le partage avec vos matchs se règle dans Profil.') }}>
               {j && <Check size={17} />}{j ? 'J’y serai' : 'J’y vais'}
             </button>
             <button className="icon-btn" aria-label="Ajouter à mon agenda" onClick={() => { ajouterAuCalendrier(s.titre, s.date, s.heure, `${s.lieu}, ${adresse ?? s.ville}`); notify('Ajouté à votre agenda') }}><CalendarPlus size={19} /></button>
@@ -94,7 +95,8 @@ export function SoireeSheet({ id }: { id: string }) {
         </section>
 
         <section className="pad" style={{ marginTop: 26 }}>
-          <h2 className="eyebrow" style={{ color: 'var(--muted)' }}>{nb} membres y vont</h2>
+          <h2 className="eyebrow" style={{ color: 'var(--muted)' }}>{nb} membres prévoient d’y aller</h2>
+          <p className="faint" style={{ fontSize: 12, marginTop: 4 }}>{membres.length ? 'Parmi eux, vos matchs qui ont choisi de vous le montrer :' : 'Nombre anonyme. Vos matchs n’apparaissent que s’ils choisissent de partager leur sortie.'}</p>
           <div className="row" style={{ gap: 10, marginTop: 12, overflowX: 'auto' }}>
             {membres.map((p) => (
               <button key={p.id} onClick={() => open({ kind: 'profil', id: p.id })} style={{ flex: 'none', width: 80, textAlign: 'center' }}>

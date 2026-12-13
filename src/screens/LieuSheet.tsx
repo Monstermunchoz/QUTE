@@ -12,10 +12,11 @@ const AUJOURDHUI = new Date().toISOString().slice(0, 10)
 
 export function LieuSheet({ id }: { id: string }) {
   const l = lieuById(id)!
-  const { ceSoir, toggleCeSoir, notify, open, premium, discret } = useApp()
+  const { ceSoir, toggleCeSoir, notify, open, premium, discret, matchs, partageSorties, setPartageSorties } = useApp()
   const j = ceSoir.includes(l.id)
   const boutique = l.type === 'shop'
-  const membres = PROFILS.filter((p) => p.ceSoir === l.id)
+  // Seuls les matchs qui ont choisi de partager leur sortie avec vous apparaissent ici.
+  const membres = PROFILS.filter((p) => p.ceSoir === l.id && matchs.includes(p.id))
   const soirees = soireesDuLieu(l.id).filter((s) => s.date >= AUJOURDHUI).slice(0, 6)
   const it = itineraires(l)
 
@@ -79,11 +80,22 @@ export function LieuSheet({ id }: { id: string }) {
           <div className="card row" style={{ marginTop: 16, padding: 16 }}>
             <div style={{ flex: 1 }}>
               <div className="display" style={{ fontSize: 28, color: 'var(--rose)' }}>{frequentation(l, j)}</div>
-              <div className="muted" style={{ fontSize: 13 }}>membres y vont ce soir</div>
+              <div className="muted" style={{ fontSize: 13 }}>membres prévoient d’y aller (nombre anonyme)</div>
             </div>
-            <button className={`btn ${j ? 'btn-light' : 'btn-primary'}`} style={{ height: 46, padding: '0 18px' }} aria-pressed={j} onClick={() => { toggleCeSoir(l.id); notify(j ? 'C’est noté, vous n’y allez plus' : 'C’est noté ! Seuls vos matchs le voient') }}>
+            <button className={`btn ${j ? 'btn-light' : 'btn-primary'}`} style={{ height: 46, padding: '0 18px' }} aria-pressed={j} onClick={() => { toggleCeSoir(l.id); notify(j ? 'C’est noté, vous n’y allez plus' : useApp.getState().partageSorties === 'matchs' ? 'C’est noté ! Seuls vos matchs le voient.' : 'C’est noté, pour vous seul. Vous pouvez le partager avec vos matchs.') }}>
               {j && <Check size={17} />}{j ? 'J’y vais' : 'J’y vais ce soir'}
             </button>
+          </div>
+        )}
+        {!boutique && j && (
+          <div className="card" style={{ marginTop: 10, padding: 14 }}>
+            <p style={{ fontWeight: 700, fontSize: 14.5 }}>Qui peut voir que vous y allez ?</p>
+            <div role="radiogroup" aria-label="Visibilité de ma sortie" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, marginTop: 10 }}>
+              {([['personne', 'Personne'], ['matchs', 'Mes matchs']] as const).map(([k, n]) => (
+                <button key={k} role="radio" aria-checked={partageSorties === k} className="chip" aria-pressed={partageSorties === k} onClick={() => setPartageSorties(k)} style={{ justifyContent: 'center' }}>{n}</button>
+              ))}
+            </div>
+            <p className="faint" style={{ fontSize: 12, marginTop: 8 }}>Par défaut, personne ne le voit. Vous seul décidez de le partager avec vos matchs, et vous pouvez revenir en arrière à tout moment.</p>
           </div>
         )}
 
@@ -113,7 +125,8 @@ export function LieuSheet({ id }: { id: string }) {
 
         {membres.length > 0 && (
           <section style={{ marginTop: 24 }}>
-            <h2 className="eyebrow" style={{ color: 'var(--muted)' }}>Ils y seront</h2>
+            <h2 className="eyebrow" style={{ color: 'var(--muted)' }}>Vos matchs qui y seront</h2>
+            <p className="faint" style={{ fontSize: 12, marginTop: 4 }}>Ils ont choisi de partager cette sortie avec vous.</p>
             <div className="row" style={{ gap: 10, marginTop: 12, overflowX: 'auto' }}>
               {membres.map((p) => (
                 <button key={p.id} onClick={() => open({ kind: 'profil', id: p.id })} style={{ flex: 'none', width: 92, textAlign: 'center' }}>

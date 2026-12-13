@@ -20,5 +20,11 @@ export async function redis<T = unknown>(...commande: (string | number)[]): Prom
   return json.result as T
 }
 
+/** Origines des applis natives (Capacitor iOS et Android), autorisées à appeler l'API. */
+const ORIGINES_APPLI = 'capacitor://localhost'
+
 export const json = (data: unknown, status = 200, cache = 'no-store') =>
-  new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': cache } })
+  new Response(JSON.stringify(data), {
+    status,
+    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': cache, 'Access-Control-Allow-Origin': ORIGINES_APPLI, Vary: 'Origin' },
+  })

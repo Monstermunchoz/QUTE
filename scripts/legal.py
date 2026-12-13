@@ -22,15 +22,15 @@ def tarifs() -> tuple[str, str]:
     src = (RACINE / 'src/offres.ts').read_text()
     prix = int(re.search(r"premium: \{ '1m': (\d+) \}", src).group(1))
     e = f"{prix / 100:.2f}".replace('.', ',') + '\u00a0€'
-    g = re.search(r"gratuit: \{\s*/\*\*[^*]*\*/\s*likes: (\d+),\s*fenetreHeures: (\d+),\s*tartesParJour: (\d+)", src)
+    g = re.search(r"gratuit: \{\s*/\*\*[^*]*\*/\s*likes: (\d+),\s*tartesParJour: (\d+)", src)
     t = re.search(r"premium: \{\s*likes: Infinity,\s*tartesParJour: (\d+)", src)
     lignes = ['| | Gratuit | QUTE Premium |', '|---|---|---|',
               f'| Prix | 0\u00a0€ | {e} par mois, 1er mois offert |',
-              f'| Likes | {g.group(1)} toutes les {g.group(2)} heures | Illimités |',
-              f'| Tartes aux fraises | {g.group(3)} par jour | {t.group(1)} par jour |',
+              f'| Likes | {g.group(1)} par jour | Illimités |',
+              f'| Tartes aux fraises | {g.group(2)} par jour | {t.group(1)} par jour |',
               '| Matchs et messages | Illimités | Illimités |',
               '| Qui vous a liké, retour arrière, boost, mode fantôme | Non | Oui |']
-    limites = f"{g.group(1)} likes toutes les {g.group(2)} heures et {g.group(3)} tarte aux fraises par jour. Les matchs et les messages sont illimités."
+    limites = f"{g.group(1)} likes et {g.group(2)} tarte aux fraises par jour. Les messages avec vos matchs sont illimités."
     return '\n'.join(lignes), limites
 
 

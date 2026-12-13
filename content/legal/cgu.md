@@ -18,7 +18,9 @@ L'utilisation de QUTE est gratuite, avec des limites : {{LIMITES}}
 {{TARIFS}}
 
 - Le prix est en euros, toutes taxes comprises. Un seul abonnement couvre les deux partenaires d'un couple.
-- **Premier mois offert** à la première souscription. Sans résiliation avant la fin de ce mois, le premier prélèvement a lieu automatiquement. Nous vous prévenons par e-mail quelques jours avant.
+- **Premier mois offert** à la première souscription. Un moyen de paiement est demandé dès la souscription (carte bancaire sur le site, compte Apple ou Google dans l'appli), mais rien n'est prélevé pendant ce mois. Sans résiliation avant sa fin, l'abonnement devient payant au tarif indiqué ci-dessus, et le premier prélèvement a lieu automatiquement. Nous vous prévenons quelques jours avant.
+- **Boost** : un profil boosté apparaît en tête pendant une durée limitée. Il est toujours signalé aux autres membres par la mention « Mis en avant ».
+- **Sorties** : le partage des lieux et soirées où vous allez est désactivé par défaut. Si vous l'activez, seuls vos matchs les voient.
 - **Reconduction** : l'abonnement est reconduit chaque mois, au tarif en vigueur.
 - **Résiliation** : à tout moment depuis l'application (Moi, Premium) ou l'espace client du prestataire de paiement. Elle prend effet à la fin du mois en cours ; vous revenez alors à la version gratuite.
 - **Paiement** : réalisé sur la page sécurisée d'un prestataire de paiement agréé. Le libellé sur votre relevé est neutre.

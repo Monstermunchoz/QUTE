@@ -1,10 +1,9 @@
 import { motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { chargerCatalogue } from '../boutique/client'
-import { BookOpen, ChevronRight, Crown, Download, Globe, EyeOff, FileText, HeartHandshake, LogOut, ShoppingBag, Moon, ShieldCheck, Sun, SunMoon, Trash2 } from 'lucide-react'
+import { BookOpen, ChevronRight, Crown, Download, Globe, EyeOff, FileText, HeartHandshake, LogOut, MapPin, Pencil, ShoppingBag, SlidersHorizontal, Moon, ShieldCheck, Sun, SunMoon, Trash2 } from 'lucide-react'
 import { Logo } from '../components/Logo'
 import { Portrait } from '../components/Portrait'
-import { termeById } from '../data/lexique'
 import { completion } from './MonProfil'
 import { estInstallee } from '../lib/pwa'
 import { useApp } from '../store/useApp'
@@ -39,28 +38,31 @@ export function Moi() {
           {s.premium && <span className="tag" style={{ background: 'var(--velours)', color: '#fff' }}><Crown size={13} />Premium</span>}
         </header>
 
-        <div className="pad row" style={{ marginTop: 22, gap: 16 }}>
-          <span style={{ position: 'relative', width: 84, height: 84, borderRadius: 42, overflow: 'hidden', flex: 'none' }}><Portrait teinte={350} personnes={s.compte === 'couple' ? 2 : 1} /></span>
-          <div>
-            <h1 className="h1" style={{ fontSize: 26 }}>{s.pseudo || 'Mon profil'}</h1>
-            <p className="muted" style={{ fontSize: 14, marginTop: 4 }}>{s.compte ? LIBELLE[s.compte] : ''} · profil vérifié bientôt</p>
+        {/* En-tête façon Tinder : photo ronde, anneau de complétion, trois boutons ronds */}
+        <div style={{ textAlign: 'center', marginTop: 18 }}>
+          <button onClick={() => s.open({ kind: 'monprofil' })} aria-label={`Modifier mon profil, complété à ${completion(s.profil)} %`} style={{ position: 'relative', display: 'inline-block', width: 132, height: 132 }}>
+            <svg viewBox="0 0 132 132" width="132" height="132" style={{ position: 'absolute', inset: 0, transform: 'rotate(-90deg)' }} aria-hidden="true">
+              <circle cx="66" cy="66" r="62" fill="none" stroke="var(--line-2)" strokeWidth="5" />
+              <circle cx="66" cy="66" r="62" fill="none" stroke="var(--velours-hi)" strokeWidth="5" strokeLinecap="round" strokeDasharray={`${(completion(s.profil) / 100) * 389.6} 389.6`} />
+            </svg>
+            <span style={{ position: 'absolute', inset: 9, borderRadius: '50%', overflow: 'hidden' }}><Portrait teinte={350} personnes={s.compte === 'couple' ? 2 : 1} flou={s.discret} /></span>
+            <span style={{ position: 'absolute', left: '50%', bottom: -10, transform: 'translateX(-50%)', padding: '3px 10px', borderRadius: 999, background: 'var(--velours-hi)', color: '#fff', fontSize: 12, fontWeight: 800 }}>{completion(s.profil)} %</span>
+          </button>
+          <h1 style={{ fontSize: 26, fontWeight: 800, marginTop: 20 }}>{s.pseudo || 'Mon profil'}</h1>
+          <p className="muted" style={{ fontSize: 14, marginTop: 2 }}>{s.compte ? LIBELLE[s.compte] : ''}{s.premium ? ' · Premium' : ''}</p>
+          <div className="row" style={{ justifyContent: 'center', gap: 28, marginTop: 20 }}>
+            {([
+              ['Réglages', SlidersHorizontal, () => document.getElementById('reglages')?.scrollIntoView({ behavior: 'smooth' }), false],
+              ['Modifier le profil', Pencil, () => s.open({ kind: 'monprofil' }), true],
+              ['Sécurité', ShieldCheck, () => s.open({ kind: 'charte' }), false],
+            ] as const).map(([n, I, f, grand]) => (
+              <button key={n} onClick={f} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, marginTop: grand ? 18 : 0 }}>
+                <span style={{ width: grand ? 62 : 54, height: grand ? 62 : 54, borderRadius: '50%', display: 'grid', placeItems: 'center', background: grand ? 'linear-gradient(135deg, var(--velours-hi), var(--velours))' : 'var(--surface-2)', color: grand ? '#fff' : 'var(--muted)', boxShadow: grand ? '0 10px 24px rgba(179,18,46,.4)' : '0 4px 14px rgba(0,0,0,.25)' }}><I size={grand ? 26 : 22} /></span>
+                <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '.04em' }}>{n}</span>
+              </button>
+            ))}
           </div>
         </div>
-
-        {Object.keys(s.profil.envies).length > 0 && (
-          <div className="pad" style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 16 }}>
-            {Object.entries(s.profil.envies).map(([e, a]) => <span key={e} className={`tag ${a === 'oui' ? 'tag-oui' : a === 'peut' ? 'tag-peut' : 'tag-non'}`}>{a === 'non' ? 'Non · ' : a === 'peut' ? 'Peut-être · ' : ''}{termeById(e)?.mot}</span>)}
-          </div>
-        )}
-
-        <button className="card" onClick={() => s.open({ kind: 'monprofil' })} style={{ display: 'block', width: 'calc(100% - 28px)', margin: '18px 14px 0', padding: 18, textAlign: 'left' }}>
-          <span className="row" style={{ justifyContent: 'space-between' }}>
-            <span style={{ fontWeight: 700, fontSize: 16 }}>{completion(s.profil) < 100 ? 'Complétez votre profil' : 'Modifier mon profil'}</span>
-            <span className="display" style={{ fontSize: 20, color: 'var(--velours-hi)' }}>{completion(s.profil)} %</span>
-          </span>
-          <span style={{ display: 'block', height: 6, borderRadius: 3, background: 'var(--line)', marginTop: 12, overflow: 'hidden' }}><span style={{ display: 'block', height: '100%', width: `${completion(s.profil)}%`, background: 'var(--velours-hi)', borderRadius: 3 }} /></span>
-          <span className="muted" style={{ display: 'block', fontSize: 13, marginTop: 10 }}>{completion(s.profil) < 100 ? 'Envies, règles, disponibilités, ce que vous cherchez : un profil complet inspire confiance et reçoit plus de réponses.' : 'Votre profil est complet. Gardez-le à jour, vos envies évoluent aussi.'}</span>
-        </button>
 
         {!s.premium && (
           <button onClick={() => s.open({ kind: 'premium' })} className="card" style={{ display: 'block', width: 'calc(100% - 28px)', margin: '22px 14px 0', padding: 20, textAlign: 'left', background: 'linear-gradient(150deg, #5a0b1a 0%, #2a0b12 60%, #160a0d 100%)', borderColor: 'rgba(217,41,74,.4)', color: '#f6ede8' }}>
@@ -70,9 +72,11 @@ export function Moi() {
           </button>
         )}
 
+        <div id="reglages" />
         <Section titre="Discrétion">
           <Toggle Icon={EyeOff} label="Mode discret" sous="Floute toutes les photos dans l'appli" on={s.discret} set={s.setDiscret} />
           <Toggle Icon={ShieldCheck} label="Flouter les photos sensibles" sous="Vous choisissez quand les afficher" on={s.floutage} set={s.setFloutage} />
+          <Toggle Icon={MapPin} label="Partager mes sorties avec mes matchs" sous="Désactivé par défaut. Sinon, personne ne voit les clubs et soirées où vous allez." on={s.partageSorties === 'matchs'} set={(v: boolean) => s.setPartageSorties(v ? 'matchs' : 'personne')} />
         </Section>
 
         <Section titre="Apparence">

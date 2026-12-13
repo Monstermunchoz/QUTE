@@ -6,8 +6,8 @@ import { Logo } from '../components/Logo'
 import { Fraise } from '../components/icons'
 import { LEXIQUE, type Terme } from '../data/lexique'
 import { useApp } from '../store/useApp'
-import { COMPARATIF, LIMITES, OFFRE, PREMIUM, PRIX_MOIS } from '../offres'
-import { actualiser, dans, minuit, retourLikes } from '../lib/quota'
+import { COMPARATIF, CONDITIONS_ESSAI, LIMITES, OFFRE, PREMIUM, PRIX_MOIS } from '../offres'
+import { dans, minuit } from '../lib/quota'
 import { paiementOuvert, sAbonner } from '../paiement'
 
 function Entete({ titre, sur }: { titre: string; sur?: string }) {
@@ -86,7 +86,7 @@ export function Premium() {
               <button className="btn btn-primary btn-block" style={{ marginTop: 12 }} disabled={attente} onClick={continuer}>{paiementOuvert ? 'Essayer 1 mois gratuitement' : 'Essayer le Premium en démo'}</button>
             </>
           )}
-          <p className="faint" style={{ fontSize: 12, textAlign: 'center', marginTop: 12 }}>Puis {PRIX_MOIS} par mois. {paiementOuvert ? '' : 'Démo : aucun paiement n’est effectué. '}Libellé neutre sur le relevé, résiliable à tout moment.</p>
+          <p className="faint" style={{ fontSize: 12, marginTop: 12, lineHeight: 1.5 }}>{CONDITIONS_ESSAI} Libellé neutre sur le relevé. {paiementOuvert ? '' : 'Démo : aucun paiement n’est effectué.'}</p>
         </div>
       </div>
     </Page>
@@ -94,10 +94,10 @@ export function Premium() {
 }
 
 const TEXTES_LIMITE = {
-  likes: { titre: 'Vous avez donné tous vos likes', texte: `Vos ${LIMITES.gratuit.likes} likes reviennent toutes les ${LIMITES.gratuit.fenetreHeures} heures.`, avantage: 'Likes illimités avec le Premium' },
+  likes: { titre: 'Vous avez donné tous vos likes du jour', texte: `Vos ${LIMITES.gratuit.likes} likes reviennent demain.`, avantage: 'Likes illimités avec le Premium' },
   tartes: { titre: 'Plus de tarte aux fraises aujourd’hui', texte: 'Votre tarte gratuite revient demain.', avantage: `${LIMITES.premium.tartesParJour} tartes par jour avec le Premium` },
   retour: { titre: 'Un profil vous a échappé ?', texte: 'Le retour arrière vous permet de revoir le dernier profil passé.', avantage: 'Retour arrière illimité avec le Premium' },
-  boost: { titre: 'Passez en tête de votre ville', texte: `Un boost vous montre en premier pendant ${LIMITES.premium.dureeBoost} minutes : beaucoup plus de regards.`, avantage: `${LIMITES.premium.boostsParMois} boost offert chaque mois avec le Premium` },
+  boost: { titre: 'Passez en tête de votre ville', texte: `Un boost vous montre en premier pendant ${LIMITES.premium.dureeBoost} minutes, avec la mention « Mis en avant » visible par les autres membres.`, avantage: `${LIMITES.premium.boostsParMois} boost offert chaque mois avec le Premium` },
   likesvous: { titre: 'Ils vous ont déjà liké', texte: 'Découvrez qui, et matchez tout de suite.', avantage: 'Voir qui vous a liké avec le Premium' },
 } as const
 
@@ -105,7 +105,8 @@ const TEXTES_LIMITE = {
 export function LimiteSheet({ quoi }: { quoi: keyof typeof TEXTES_LIMITE }) {
   const { open, quota } = useApp()
   const t = TEXTES_LIMITE[quoi]
-  const attente = quoi === 'likes' ? retourLikes(actualiser(quota)) - Date.now() : quoi === 'tartes' ? minuit() - Date.now() : 0
+  const attente = quoi === 'likes' || quoi === 'tartes' ? minuit() - Date.now() : 0
+  void quota
   return (
     <Sheet onClose={() => history.back()} label={t.titre}>
       <div className="pad" style={{ textAlign: 'center', paddingTop: 8, paddingBottom: 'calc(var(--safe-b) + 24px)' }}>
@@ -117,7 +118,7 @@ export function LimiteSheet({ quoi }: { quoi: keyof typeof TEXTES_LIMITE }) {
         {attente > 0 && <p style={{ marginTop: 14, fontWeight: 750 }}>De retour dans {dans(attente)}</p>}
         <div className="card" style={{ marginTop: 20, padding: '14px 16px', textAlign: 'left', borderColor: 'rgba(226,58,89,.45)', background: 'rgba(196,30,58,.08)' }}>
           <p style={{ fontWeight: 750 }}>{t.avantage}</p>
-          <p className="muted" style={{ fontSize: 13.5, marginTop: 4 }}>{PRIX_MOIS} par mois, 1er mois offert, sans engagement.</p>
+          <p className="muted" style={{ fontSize: 13.5, marginTop: 4 }}>1er mois offert, puis {PRIX_MOIS} par mois sauf résiliation. Sans engagement.</p>
         </div>
         <button className="btn btn-primary btn-block" style={{ marginTop: 18 }} onClick={() => { history.back(); setTimeout(() => open({ kind: 'premium' }), 60) }}>Découvrir le Premium</button>
         <button className="btn btn-ghost btn-block" style={{ marginTop: 10 }} onClick={() => history.back()}>{attente > 0 ? 'J’attendrai' : 'Plus tard'}</button>
@@ -171,7 +172,7 @@ const REGLES = [
   ['À deux, c’est à deux', 'Dans un couple, chaque partenaire valide. Un oui de l’un ne vaut pas pour l’autre.'],
   ['Pas de photo intime sans accord', 'On demande avant d’envoyer. Les photos reçues restent floutées tant que vous ne choisissez pas de les voir.'],
   ['Rien ne sort de QUTE', 'Capture, enregistrement ou partage d’une photo ou d’une conversation : exclusion immédiate, et c’est puni par la loi.'],
-  ['Discrétion absolue', 'Ce qui se vit entre libertins reste entre libertins. On ne révèle jamais l’identité de quelqu’un, même croisé dans la vraie vie.'],
+  ['Discrétion', 'Ce qui se vit entre libertins reste entre libertins. On ne révèle jamais l’identité de quelqu’un, même croisé dans la vraie vie. QUTE vous donne des outils de discrétion, mais ne peut pas empêcher une capture d’écran : soyez prudents.'],
   ['Respect de tous les profils', 'Couples, célibertins, trans, gays, lesbiennes, débutants : aucun mépris, aucune fétichisation.'],
   ['Majeurs uniquement', 'QUTE est strictement réservé aux personnes de 18 ans et plus. Tout doute est signalé et vérifié.'],
 ]
@@ -218,7 +219,7 @@ export function Confidentialite() {
           ['Ce que nous gardons', 'Votre profil, vos envies, vos messages et vos photos, uniquement pour faire fonctionner QUTE. Rien n’est vendu, rien ne sert à la publicité.'],
           ['Ce que nous ne faisons jamais', 'Partager vos données avec un tiers à des fins commerciales, vous localiser au mètre près, ou montrer votre profil à vos contacts téléphoniques.'],
           ['Vos droits (RGPD)', 'Accès, rectification, export et suppression à tout moment depuis l’onglet Moi. Un compte supprimé est effacé, photos et messages compris.'],
-          ['Sécurité', 'Connexions chiffrées, photos privées sur demande uniquement, captures d’écran signalées, modération humaine des signalements.'],
+          ['Sécurité', 'Connexions chiffrées, photos privées sur demande uniquement, modération humaine des signalements. Une capture d’écran reste toujours possible.'],
         ].map(([t, d]) => (
           <section key={t}><h2 style={{ fontWeight: 700, fontSize: 16 }}>{t}</h2><p className="muted" style={{ marginTop: 6, fontSize: 14, lineHeight: 1.55 }}>{d}</p></section>
         ))}

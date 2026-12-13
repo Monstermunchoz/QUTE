@@ -1,6 +1,6 @@
 import './landing.css'
 import qrcode from 'qrcode-generator'
-import { ESSAI_MOIS, GRATUIT, OFFRE, PREMIUM, PRIX_MOIS, resumeTarifs } from '../offres'
+import { CONDITIONS_ESSAI, ESSAI_MOIS, GRATUIT, OFFRE, PREMIUM, PRIX_MOIS, resumeTarifs } from '../offres'
 import { brancherCatalogue } from './catalogue'
 import { logoSvg } from '../brand'
 import { LIEUX, SORTIES } from '../data/venues'
@@ -110,6 +110,7 @@ $$('[data-resume-tarifs]').forEach((el) => (el.textContent = resumeTarifs()))
 $$('[data-liste-gratuit]').forEach((el) => (el.innerHTML = puces(GRATUIT)))
 $$('[data-liste-premium]').forEach((el) => (el.innerHTML = puces(PREMIUM)))
 $$('[data-prix-premium]').forEach((el) => (el.textContent = PRIX_MOIS))
+$$('[data-conditions-detail]').forEach((el) => (el.textContent = CONDITIONS_ESSAI))
 
 const modale = $('[data-modale-offre]')
 const fermerOffre = () => { if (modale) { modale.hidden = true; document.body.style.overflow = '' } }
@@ -119,7 +120,7 @@ $$('[data-offre]').forEach((b) =>
     $('[data-offre-plan]')!.textContent = OFFRE.nom
     $('[data-offre-titre]')!.textContent = `${ESSAI_MOIS === 1 ? '1er mois' : `${ESSAI_MOIS} mois`} offert`
     $('[data-offre-prix]')!.textContent = PRIX_MOIS
-    $('[data-offre-detail]')!.textContent = 'Puis par mois, sans engagement. Résiliable à tout moment.'
+    $('[data-offre-detail]')!.textContent = `Puis ${PRIX_MOIS} par mois, sauf résiliation avant la fin du mois offert.`
     $('[data-offre-eco]')!.textContent = ''
     const liste = $('[data-offre-liste]')
     if (liste) liste.innerHTML = puces(PREMIUM)

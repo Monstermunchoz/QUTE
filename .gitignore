@@ -4,3 +4,6 @@ dist-single
 *.local
 .env
 .env.*
+dist-natif
+ios/App/Pods
+android/.gradle

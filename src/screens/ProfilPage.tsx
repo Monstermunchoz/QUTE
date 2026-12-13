@@ -12,11 +12,12 @@ import { useApp } from '../store/useApp'
 
 export function ProfilPage({ id }: { id: string }) {
   const p = profilById(id)!
-  const { premium, discret, open, bloquer, notify, tarte, tartes, profil } = useApp()
+  const { premium, discret, open, bloquer, notify, tarte, tartes, profil, matchs } = useApp()
   const pr = presence(p.vu)
   const compat = compatibilite(profil, p)
   const [menu, setMenu] = useState(false)
-  const lieu = p.ceSoir ? lieuById(p.ceSoir) : undefined
+  // Une sortie n'est visible que si ce membre l'a partagée avec ses matchs, et que vous en faites partie.
+  const lieu = p.ceSoir && matchs.includes(p.id) ? lieuById(p.ceSoir) : undefined
   // Comme sur Tinder, les profils sont visibles gratuitement.
   const verrou = false
   void premium
@@ -108,7 +109,7 @@ export function ProfilPage({ id }: { id: string }) {
             </button>
           )}
 
-          <p className="faint" style={{ fontSize: 12.5 }}>Albums privés : vous pouvez demander l'accès, {p.nom} accepte ou refuse. Les captures d'écran sont signalées au membre.</p>
+          <p className="faint" style={{ fontSize: 12.5 }}>Albums privés : vous pouvez demander l'accès, {p.nom} accepte ou refuse. Une capture d’écran reste toujours possible.</p>
           <div className="row" style={{ gap: 10, marginTop: 22 }}>
             <button className="btn btn-ghost" style={{ flex: 1, fontSize: 14 }} onClick={() => open({ kind: 'signaler', id: p.id })}><Flag size={16} />Signaler</button>
             <button className="btn btn-ghost" style={{ flex: 1, fontSize: 14, color: 'var(--rose)' }} onClick={() => { bloquer(p.id); notify(`${p.nom} est bloqué·e`) }}><Ban size={16} />Bloquer</button>

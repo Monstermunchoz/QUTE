@@ -39,7 +39,7 @@ export function Lieux() {
   const titre = s ? 'Recherche' : ville ?? 'Toute la France'
 
   return (
-    <div className="screen" style={{ paddingTop: 'calc(var(--safe-t) + 10px)' }}>
+    <div className="screen" style={{ paddingTop: 4 }}>
       <div className="scroll" style={{ paddingBottom: 'calc(var(--safe-b) + 110px)' }}>
         <header className="pad" style={{ paddingTop: 6 }}>
           <p className="eyebrow">Clubs · saunas · bars · sex-shops</p>

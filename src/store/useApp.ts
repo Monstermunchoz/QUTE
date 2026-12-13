@@ -1,10 +1,12 @@
+import { estReciproque } from '../data/attirances'
 import { actualiser, likesRestants, quotaVide, tartesRestantes, type Quota } from '../lib/quota'
 import { LIMITES } from '../offres'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
 export type Compte = 'couple' | 'femme' | 'homme' | 'trans'
-export type Tab = 'decouvrir' | 'lieux' | 'soirees' | 'messages' | 'moi'
+export type Tab = 'decouvrir' | 'explorer' | 'likes' | 'messages' | 'moi'
+export type VueExplorer = 'lieux' | 'soirees'
 export type Overlay =
   | { kind: 'profil'; id: string }
   | { kind: 'lieu'; id: string }
@@ -13,6 +15,7 @@ export type Overlay =
   | { kind: 'signaler'; id: string }
   | { kind: 'premium' }
   | { kind: 'boutique' }
+  | { kind: 'match'; id: string }
   | { kind: 'limite'; quoi: 'likes' | 'tartes' | 'retour' | 'boost' | 'likesvous' }
   | { kind: 'lexique' }
   | { kind: 'charte' }
@@ -77,12 +80,20 @@ type State = {
   discret: boolean
   floutage: boolean // photos sensibles floutées par défaut
   tab: Tab
+  /** Onglet Explorer : la carte des lieux ou l'agenda des soirées. */
+  explorer: VueExplorer
+  setExplorer: (v: VueExplorer) => void
+  /** Likes réciproques. */
+  matchs: string[]
   overlays: Overlay[]
   likes: string[]
   passes: string[]
   tartes: string[]
   historique: { id: string; action: 'like' | 'pass' | 'tarte' }[]
   ceSoir: string[] // lieux où je vais
+  /** Qui voit mes sorties : personne par défaut ; sinon seulement mes matchs. */
+  partageSorties: 'personne' | 'matchs'
+  setPartageSorties: (v: 'personne' | 'matchs') => void
   participe: string[] // soirées où je vais
   bloques: string[]
   validations: Record<string, 'oui' | 'non'> // validation à deux
@@ -99,6 +110,8 @@ type State = {
   like: (id: string) => boolean
   pass: (id: string) => void
   tarte: (id: string) => boolean
+  /** Like réciproque : enregistre le match et ouvre l'écran « C'est un match ». */
+  verifierMatch: (id: string) => void
   /** Retour arrière : réservé au Premium (renvoie false sinon). */
   undo: () => boolean
   toggleCeSoir: (id: string) => void
@@ -131,12 +144,15 @@ const initial = {
   discret: false,
   floutage: true,
   tab: 'decouvrir' as Tab,
+  explorer: 'lieux' as VueExplorer,
+  matchs: [] as string[],
   overlays: [] as Overlay[],
   likes: [],
   passes: [],
   tartes: [],
   historique: [] as { id: string; action: 'like' | 'pass' | 'tarte' }[],
   ceSoir: [],
+  partageSorties: 'personne' as 'personne' | 'matchs',
   participe: [] as string[],
   bloques: [],
   validations: {},
@@ -159,6 +175,7 @@ export const useApp = create<State>()(
       },
       setProfil: (p) => set({ profil: { ...get().profil, ...p } }),
       setTab: (tab) => set({ tab, overlays: [] }),
+      setExplorer: (explorer) => set({ explorer }),
       open: (o) => {
         history.pushState({ overlay: true }, '')
         set({ overlays: [...get().overlays, o] })
@@ -169,6 +186,7 @@ export const useApp = create<State>()(
         const q = actualiser(get().quota)
         if (likesRestants(q, premium) <= 0) { set({ quota: q }); return false }
         set({ quota: premium ? q : { ...q, debut: q.debut || Date.now(), likes: q.likes + 1 }, likes: [...get().likes, id], historique: [...get().historique, { id, action: 'like' }] })
+        get().verifierMatch(id)
         return true
       },
       pass: (id) => set({ passes: [...get().passes, id], historique: [...get().historique, { id, action: 'pass' }] }),
@@ -176,6 +194,7 @@ export const useApp = create<State>()(
         const q = actualiser(get().quota)
         if (tartesRestantes(q, get().premium) <= 0) { set({ quota: q }); return false }
         set({ quota: { ...q, tartes: q.tartes + 1 }, tartes: [...get().tartes, id], likes: [...get().likes, id], historique: [...get().historique, { id, action: 'tarte' }] })
+        get().verifierMatch(id)
         return true
       },
       undo: () => {
@@ -187,6 +206,7 @@ export const useApp = create<State>()(
         set({ historique: h.slice(0, -1), likes: sans(get().likes), passes: sans(get().passes), tartes: sans(get().tartes) })
         return true
       },
+      setPartageSorties: (partageSorties) => set({ partageSorties }),
       toggleCeSoir: (id) => {
         const s = get().ceSoir
         set({ ceSoir: s.includes(id) ? s.filter((x) => x !== id) : [...s, id] })
@@ -198,6 +218,11 @@ export const useApp = create<State>()(
       bloquer: (id) => set({ bloques: [...get().bloques, id], overlays: [] }),
       valider: (id, v) => set({ validations: { ...get().validations, [id]: v } }),
       setPremium: (premium) => set({ premium, formule: premium ? 'premium' : null }),
+      verifierMatch: (id) => {
+        if (!estReciproque(id) || get().matchs.includes(id)) return
+        set({ matchs: [...get().matchs, id] })
+        setTimeout(() => get().open({ kind: 'match', id }), 380)
+      },
       lancerBoost: () => {
         const { premium, boost } = get()
         if (!premium) return 'premium'
@@ -229,7 +254,9 @@ export const useApp = create<State>()(
         if (profil.ageMax <= profil.ageMin) profil.ageMax = Math.min(80, profil.ageMin + 10)
         // Anciennes formules payantes (L'Essentiel, Le Cercle) : toutes deviennent Premium.
         const formule = p.premium ? 'premium' as const : null
-        return { ...current, ...p, profil, formule, quota: p.quota ?? quotaVide() }
+        // Anciens onglets Lieux et Soirées : regroupés dans Explorer.
+        const tab = (['lieux', 'soirees'] as unknown[]).includes(p.tab) ? 'explorer' as const : p.tab
+        return { ...current, ...p, profil, formule, tab: tab ?? 'decouvrir', quota: p.quota ?? quotaVide(), matchs: p.matchs ?? [] }
       },
       partialize: (s) => {
         const { overlays: _o, toast: _t, panique: _p, ...rest } = s

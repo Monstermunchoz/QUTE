@@ -1,3 +1,4 @@
+import { estNatif, ouvrirExterne } from '../natif'
 /** Côté navigateur : lecture du catalogue public de la boutique et liens partenaires. */
 
 export const RAYONS = [
@@ -24,11 +25,14 @@ export interface CataloguePublic {
 }
 export interface CodePromo { marchandId: string; marchand: string; code: string; detail: string }
 
+/** Dans l'appli native, l'API est appelée sur le site (l'appli tourne depuis le téléphone). */
+const API = () => (estNatif() ? 'https://qute.fr' : '')
+
 export const MENTION_PARTENAIRE = 'Lien partenaire : QUTE peut percevoir une commission, sans surcoût pour vous.'
 
 export async function chargerCatalogue(): Promise<CataloguePublic> {
   try {
-    const r = await fetch('/api/boutique/catalogue', { headers: { Accept: 'application/json' } })
+    const r = await fetch(`${API()}/api/boutique/catalogue`, { headers: { Accept: 'application/json' } })
     if (!r.ok) throw new Error()
     return (await r.json()) as CataloguePublic
   } catch {
@@ -40,7 +44,7 @@ export async function chargerCatalogue(): Promise<CataloguePublic> {
 export async function chargerCodes(formule: 'premium' | null): Promise<CodePromo[]> {
   if (formule !== 'premium') return []
   try {
-    const r = await fetch('/api/boutique/promos', { headers: { 'x-qute-formule': formule } })
+    const r = await fetch(`${API()}/api/boutique/promos`, { headers: { 'x-qute-formule': formule } })
     return r.ok ? ((await r.json()) as { codes: CodePromo[] }).codes : []
   } catch {
     return []
@@ -55,8 +59,8 @@ export const lienProduit = (id: string) => `/api/boutique/go?p=${encodeURICompon
  * le cookie d'affiliation doit être déposé dans le vrai navigateur.
  */
 export function ouvrirChezLeMarchand(id: string) {
-  const w = window.open(lienProduit(id), '_blank', 'noopener,noreferrer')
-  if (!w) location.href = lienProduit(id)
+  // Dans l'appli native, le lien doit être absolu : il part vers le navigateur du téléphone.
+  ouvrirExterne(new URL(lienProduit(id), estNatif() ? 'https://qute.fr' : location.href).href)
 }
 
 export const prix = (centimes: number) =>

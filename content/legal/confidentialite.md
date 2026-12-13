@@ -19,6 +19,7 @@ description: Quelles données QUTE collecte, pourquoi, combien de temps, et comm
 | Résultat de la vérification d'âge (majeur ou non) | Interdire l'accès aux mineurs | Obligation légale et intérêt légitime |
 | Messages | Permettre les échanges entre membres | Exécution du contrat |
 | Position approximative (ville) | Lieux et soirées près de vous | Consentement, désactivable |
+| Sorties (lieux ou soirées où vous comptez aller) | Les partager avec vos matchs, si vous le choisissez | Consentement explicite. Désactivé par défaut : personne ne les voit tant que vous n'activez pas le partage, et seuls vos matchs peuvent les voir |
 | Signalements et blocages | Modération et sécurité | Intérêt légitime |
 | Compteurs d'utilisation (likes, tartes du jour) et abonnement Premium (échéance, référence du prestataire) | Appliquer les limites gratuites et gérer votre accès | Exécution du contrat |
 | Clics vers la boutique (produit, rayon, marchand) | Statistiques anonymes et facturation des partenaires | Intérêt légitime |
@@ -33,7 +34,7 @@ La vérification est confiée à un prestataire spécialisé. QUTE ne reçoit qu
 
 - Compte actif : tant que vous l'utilisez. Compte inactif : suppression après [24] mois sans connexion.
 - Après suppression du compte : effacement sous 30 jours, sauf données de facturation (10 ans, obligation comptable) et éléments de signalement nécessaires à une procédure.
-- Messages éphémères : supprimés à leur expiration.
+- Photos et messages éphémères : supprimés de nos serveurs à leur expiration. Nous ne pouvons pas empêcher une capture d'écran faite par le destinataire.
 
 ## Destinataires
 

@@ -38,7 +38,7 @@ export function Soirees() {
   const villes = useMemo(() => new Set(liste.map((s) => s.agglo)).size, [liste])
 
   return (
-    <div className="screen" style={{ paddingTop: 'calc(var(--safe-t) + 16px)' }}>
+    <div className="screen" style={{ paddingTop: 8 }}>
       <div className="scroll" style={{ paddingBottom: 'calc(var(--safe-b) + 100px)' }}>
         <header className="pad">
           <p className="eyebrow">L'agenda libertin</p>

@@ -43,7 +43,7 @@ export function Chat({ id }: { id: string }) {
       </header>
 
       <div className="scroll" style={{ padding: '16px 14px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <p className="faint" style={{ textAlign: 'center', fontSize: 12, margin: '4px 20px 10px' }}>Conversation chiffrée. Rien ne s'envoie sans votre accord : photos floutées, éphémères, captures signalées.</p>
+        <p className="faint" style={{ textAlign: 'center', fontSize: 12, margin: '4px 20px 10px' }}>Rien ne s’envoie sans votre accord : photos floutées et effacées de l’appli après ouverture. Une capture d’écran reste toujours possible : ne partagez que ce que vous accepteriez de voir circuler.</p>
         <AnimatePresence initial={false}>
           {msgs.map((m, i) => (
             <motion.div key={i} layout initial={{ opacity: 0, y: 10, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} style={{ alignSelf: m.de === 'moi' ? 'flex-end' : 'flex-start', maxWidth: '78%' }}>

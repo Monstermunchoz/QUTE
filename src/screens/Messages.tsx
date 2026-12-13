@@ -2,7 +2,7 @@ import { motion } from 'motion/react'
 import { ShieldCheck } from 'lucide-react'
 import { Portrait } from '../components/Portrait'
 import { Fraise } from '../components/icons'
-import { PROFILS, profilById, type Profil } from '../data/profiles'
+import { profilById, type Profil } from '../data/profiles'
 import { useApp } from '../store/useApp'
 
 /** Conversations de démonstration. */
@@ -29,13 +29,11 @@ export function nonLus() {
 }
 
 export function Messages() {
-  const { open, compte, validations, valider, notify, likes, tartes, bloques, premium, discret } = useApp()
+  const { open, compte, validations, valider, notify, matchs, tartes, bloques, discret } = useApp()
   const fils = Object.keys(FILS).filter((id) => !bloques.includes(id)).map((id) => profilById(id)!)
-  const nouveaux = likes.filter((id) => !FILS[id] && !bloques.includes(id)).map((id) => profilById(id)!).filter(Boolean)
+  const nouveaux = matchs.filter((id) => !FILS[id] && !bloques.includes(id)).map((id) => profilById(id)!).filter(Boolean)
   const aValider = compte === 'couple' ? A_VALIDER.filter((id) => !validations[id]).map((id) => profilById(id)!) : []
   const flou = discret
-  // « Ils vous ont liké » (démo) : comme sur Tinder, flouté en gratuit, en clair en Premium.
-  const ontLike = PROFILS.filter((p, i) => i % 3 === 1 && !likes.includes(p.id) && !bloques.includes(p.id)).slice(0, 8)
 
   return (
     <div className="screen" style={{ paddingTop: 'calc(var(--safe-t) + 16px)' }}>
@@ -65,30 +63,12 @@ export function Messages() {
           </section>
         )}
 
-        {ontLike.length > 0 && (
-          <section style={{ marginTop: 22 }}>
-            <div className="pad row" style={{ justifyContent: 'space-between' }}>
-              <p className="eyebrow" style={{ color: 'var(--muted)' }}>Ils vous ont liké</p>
-              <span className="tag" style={{ background: 'var(--velours)', color: '#fff', borderColor: 'transparent' }}>{ontLike.length}</span>
-            </div>
-            <div className="row" style={{ gap: 14, padding: '12px 20px 0', overflowX: 'auto' }}>
-              {ontLike.map((p) => (
-                <button key={p.id} onClick={() => (premium ? open({ kind: 'profil', id: p.id }) : open({ kind: 'limite', quoi: 'likesvous' }))} style={{ flex: 'none', width: 70, textAlign: 'center' }} aria-label={premium ? p.nom : 'Profil masqué : voir avec le Premium'}>
-                  <span style={{ position: 'relative', display: 'block', width: 66, height: 66, margin: '0 auto', borderRadius: 33, overflow: 'hidden', boxShadow: '0 0 0 2px #f2b84b' }}><Portrait teinte={p.teinte} personnes={p.partenaires.length} flou={!premium || discret} /></span>
-                  <span style={{ display: 'block', fontSize: 12, fontWeight: 650, marginTop: 6, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', filter: premium ? undefined : 'blur(4px)' }}>{premium ? p.nom : 'Mystère'}</span>
-                </button>
-              ))}
-            </div>
-            {!premium && <button className="pad" onClick={() => open({ kind: 'premium' })} style={{ marginTop: 10, fontSize: 13.5, fontWeight: 700, color: 'var(--rose)' }}>Voir qui vous a liké avec le Premium</button>}
-          </section>
-        )}
-
         {nouveaux.length > 0 && (
           <section style={{ marginTop: 22 }}>
-            <p className="eyebrow pad" style={{ color: 'var(--muted)' }}>Vos coups de cœur</p>
+            <p className="pad" style={{ fontWeight: 800, fontSize: 17 }}>Nouveaux matchs</p>
             <div className="row" style={{ gap: 14, padding: '12px 20px 0', overflowX: 'auto' }}>
               {nouveaux.map((p) => (
-                <button key={p.id} onClick={() => open({ kind: 'profil', id: p.id })} style={{ flex: 'none', width: 70, textAlign: 'center', position: 'relative' }}>
+                <button key={p.id} onClick={() => open({ kind: 'chat', id: p.id })} style={{ flex: 'none', width: 76, textAlign: 'center', position: 'relative' }}>
                   <span style={{ position: 'relative', display: 'block', width: 66, height: 66, margin: '0 auto', borderRadius: 33, overflow: 'hidden', boxShadow: '0 0 0 2px var(--velours-hi)' }}><Portrait teinte={p.teinte} personnes={p.partenaires.length} flou={flou} /></span>
                   {tartes.includes(p.id) && <Fraise width={20} height={20} style={{ position: 'absolute', top: -2, right: 0, color: '#ff5d6c' }} />}
                   <span style={{ display: 'block', fontSize: 12, fontWeight: 650, marginTop: 6, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.nom}</span>
@@ -125,7 +105,7 @@ export function Messages() {
 
         <div className="card row" style={{ margin: '16px 14px 0', padding: 14, gap: 12 }}>
           <ShieldCheck size={22} color="var(--champagne)" />
-          <p className="muted" style={{ fontSize: 13, lineHeight: 1.45 }}>Photos éphémères, floutées jusqu'à votre accord. Les captures d'écran sont signalées. Signaler ou bloquer en deux gestes.</p>
+          <p className="muted" style={{ fontSize: 13, lineHeight: 1.45 }}>Photos floutées jusqu'à votre accord, effacées de l'appli après ouverture. Une capture d’écran reste toujours possible : ne partagez que ce que vous accepteriez de voir circuler. Signaler ou bloquer en deux gestes.</p>
         </div>
       </div>
     </div>

@@ -23,9 +23,9 @@ On demande avant d'envoyer. Les photos reçues restent floutées tant que vous n
 
 Capture, enregistrement ou partage d'une photo ou d'une conversation : exclusion immédiate, et c'est puni par la loi (article 226-2-1 du Code pénal).
 
-## 6. Discrétion absolue
+## 6. Discrétion
 
-Ce qui se vit entre libertins reste entre libertins. On ne révèle jamais l'identité de quelqu'un, même croisé dans la vraie vie.
+Ce qui se vit entre libertins reste entre libertins. On ne révèle jamais l'identité de quelqu'un, même croisé dans la vraie vie. QUTE fournit des outils de discrétion (floutage, mode discret, photos effacées après ouverture), mais aucun outil ne peut empêcher une capture d'écran ou une photo d'écran prise avec un autre appareil.
 
 ## 7. Respect de tous les profils
 

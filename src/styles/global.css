@@ -172,15 +172,14 @@ input, textarea { font-size: 16px; } /* évite le zoom iOS */
 
 /* Barre d'onglets */
 .tabbar {
-  position: absolute; left: 12px; right: 12px; bottom: calc(12px + var(--safe-b)); z-index: 20;
-  display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; padding: 6px;
-  border-radius: 28px; background: var(--tabbar); border: 1px solid var(--line-2);
-  backdrop-filter: blur(22px) saturate(1.4); -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 20;
+  display: grid; grid-template-columns: repeat(5, 1fr); padding: 4px 8px var(--safe-b);
+  background: var(--bg); border-top: 1px solid var(--line);
 }
-.tab { position: relative; height: 54px; border-radius: 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10.5px; font-weight: 650; color: var(--faint); transition: color 0.2s; }
-.tab[aria-current='page'] { color: var(--text); }
-.tab-pill { position: absolute; inset: 0; border-radius: 22px; background: var(--line); z-index: -1; }
-.badge { position: absolute; top: 6px; right: calc(50% - 20px); min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--velours-hi); color: #fff; font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.tab { position: relative; height: 58px; display: grid; place-items: center; color: var(--faint); transition: color 0.2s; }
+.tab[aria-current='page'] { color: var(--velours-hi); }
+.badge { position: absolute; top: 8px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--velours-hi); color: #fff; font-size: 10.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px var(--bg); }
+.badge-or { background: linear-gradient(135deg, #f7c95b, #d99a2b); color: #2a1a00; }
 
 /* Feuilles (overlays) */
 .sheet-backdrop { position: absolute; inset: 0; background: rgba(5, 3, 4, 0.6); z-index: 40; }
@@ -204,7 +203,7 @@ input, textarea { font-size: 16px; } /* évite le zoom iOS */
 .check input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--velours-hi); }
 .check strong { color: var(--text); font-weight: 650; }
 
-.toast { position: absolute; left: 50%; top: calc(14px + var(--safe-t)); z-index: 90; transform: translateX(-50%); padding: 12px 18px; border-radius: 999px; background: var(--text); color: var(--on-light); font-size: 13.5px; font-weight: 650; white-space: nowrap; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5); }
+.toast { position: absolute; left: 50%; top: calc(14px + var(--safe-t)); z-index: 90; transform: translateX(-50%); padding: 12px 18px; border-radius: 20px; background: var(--text); color: var(--on-light); font-size: 13.5px; font-weight: 650; width: max-content; max-width: calc(100% - 28px); text-align: center; line-height: 1.35; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
@@ -249,3 +248,37 @@ a.btn { text-decoration: none; }
 .couche { position: absolute; inset: 0; pointer-events: none; }
 .couche > * { pointer-events: auto; }
 .tourne { animation: tourne 0.9s linear infinite; } @keyframes tourne { to { transform: rotate(360deg); } }
+/* Onglet Explorer : bascule Lieux / Soirées */
+.segment-explorer { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: calc(var(--safe-t) + 10px) 14px 0; padding: 4px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); flex: none; }
+.segment-explorer button { height: 40px; border-radius: 12px; font-weight: 700; font-size: 14.5px; color: var(--muted); transition: background 0.2s, color 0.2s; }
+.segment-explorer button[aria-selected='true'] { background: var(--velours); color: #fff; }
+/* Bouton or (Premium, « Voir qui vous a liké ») */
+.btn-or { height: 54px; border-radius: 27px; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; color: #2a1a00; background: linear-gradient(135deg, #f7d070, #e0a536); box-shadow: 0 12px 30px rgba(224, 165, 54, 0.35); }
+
+/* Écran « C'est un match » */
+.match-ecran { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: calc(var(--safe-t) + 20px) 24px calc(var(--safe-b) + 24px); background: radial-gradient(120% 80% at 50% 30%, rgba(196, 30, 58, 0.55), rgba(11, 7, 9, 0.96) 70%); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); text-align: center; }
+.match-titre { font-family: var(--display); font-weight: 700; font-size: clamp(40px, 13vw, 58px); line-height: 1; color: #fff; text-shadow: 0 6px 30px rgba(226, 58, 89, 0.6); }
+.match-sous { color: rgba(255, 255, 255, 0.85); font-size: 15.5px; }
+.match-photos { display: flex; justify-content: center; margin: 18px 0 22px; }
+.match-photos > span { position: relative; display: block; width: 132px; height: 176px; border-radius: 22px; overflow: hidden; border: 3px solid #fff; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5); }
+.match-photos > span + span { margin-left: -18px; }
+.match-form { display: flex; gap: 8px; width: 100%; max-width: 400px; padding: 6px 6px 6px 18px; border-radius: 28px; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.25); }
+.match-form input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: #fff; font-size: 16px; }
+.match-form input::placeholder { color: rgba(255, 255, 255, 0.6); }
+.match-form button { width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; background: var(--velours-hi); color: #fff; }
+.match-form button:disabled { opacity: 0.45; }
+.match-continuer { margin-top: 6px; height: 48px; padding: 0 24px; border-radius: 24px; color: #fff; font-weight: 700; border: 1px solid rgba(255, 255, 255, 0.35); }
+
+/* ——— Découvrir, façon Tinder ——— */
+.icone-entete { width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; color: var(--muted); }
+.carte-swipe { position: absolute; inset: 0; border-radius: 20px; overflow: hidden; background: var(--surface); touch-action: none; will-change: transform; }
+.carte-voile { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.28) 0%, rgba(0,0,0,0) 14%, rgba(0,0,0,0) 45%, rgba(0,0,0,.9) 100%); pointer-events: none; }
+.carte-segments { position: absolute; top: 9px; left: 10px; right: 10px; display: flex; gap: 4px; }
+.carte-segments span { flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,.32); }
+.carte-segments span[data-actif] { background: #fff; }
+.tampon { position: absolute; top: 64px; padding: 4px 12px; border: 4px solid; border-radius: 10px; font-family: var(--display); font-weight: 800; font-size: 38px; letter-spacing: .02em; pointer-events: none; }
+.carte-infos { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 16px 92px; color: #fff; pointer-events: none; }
+.carte-infos button { pointer-events: auto; }
+.carte-info-btn { width: 38px; height: 38px; flex: none; border-radius: 19px; display: grid; place-items: center; background: rgba(255,255,255,.92); color: #111; }
+.barre-actions { position: absolute; left: 0; right: 0; bottom: 14px; z-index: 3; display: flex; justify-content: center; align-items: center; gap: clamp(8px, 3.4vw, 16px); pointer-events: none; }
+.bouton-action { pointer-events: auto; border-radius: 50%; display: grid; place-items: center; border: 2px solid; background: rgba(18, 12, 14, .72); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 6px 18px rgba(0,0,0,.35); }

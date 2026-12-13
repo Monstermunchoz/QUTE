@@ -15,6 +15,7 @@ export const PRIX: Record<Plan, Record<Duree, number>> = { premium: { '1m': 999 
 export const ESSAI_MOIS = 1
 export const ESSAI_JOURS = 30
 
+
 export const OFFRE = {
   nom: 'QUTE Premium',
   court: 'Premium',
@@ -24,9 +25,8 @@ export const OFFRE = {
 /** Limites de la version gratuite, comme sur Tinder. */
 export const LIMITES = {
   gratuit: {
-    /** Likes disponibles par période de 12 heures. */
-    likes: 50,
-    fenetreHeures: 12,
+    /** Likes par jour, remis à zéro à minuit. */
+    likes: 30,
     tartesParJour: 1,
   },
   premium: {
@@ -38,38 +38,35 @@ export const LIMITES = {
   },
 } as const
 
-/** Ce que tout le monde a, gratuitement. */
+/** Ce que tout le monde a, gratuitement : de quoi rencontrer, pas plus. */
 export const GRATUIT: string[] = [
-  `${LIMITES.gratuit.likes} likes toutes les ${LIMITES.gratuit.fenetreHeures} heures`,
+  `${LIMITES.gratuit.likes} likes par jour`,
   `${LIMITES.gratuit.tartesParJour} tarte aux fraises par jour`,
-  'Matchs et messagerie illimités avec vos matchs',
-  'Compte couple partagé, matchs validés à deux',
-  'Carte des clubs, saunas et bars, agenda des soirées',
-  'Mode discret et bouton « Quitter vite »',
+  'Messages illimités avec vos matchs',
+  'Carte des lieux et agenda des soirées',
 ]
 
-/** Ce que débloque le Premium. */
+/** Ce que débloque le Premium : tout ce qui fait gagner du temps et des rencontres. */
 export const PREMIUM: string[] = [
   'Likes illimités',
+  'Voir qui vous a liké, et matcher tout de suite',
   `${LIMITES.premium.tartesParJour} tartes aux fraises par jour`,
-  'Voir qui vous a liké, avant de swiper',
-  'Retour arrière illimité sur un profil passé',
-  `${LIMITES.premium.boostsParMois} boost par mois : ${LIMITES.premium.dureeBoost} min en tête de votre ville`,
+  'Retour arrière sur un profil passé',
+  `${LIMITES.premium.boostsParMois} boost par mois : ${LIMITES.premium.dureeBoost} min en tête de votre ville, signalé « Mis en avant »`,
+  'Les sorties que vos matchs choisissent de vous montrer',
   'Mode fantôme : visible seulement par vos likes',
-  'Qui sera au club ce soir',
-  'Photos éphémères et albums privés',
-  'Codes promo exclusifs sur la boutique',
+  'Photos privées et codes promo boutique',
 ]
 
-/** Lignes du comparatif Gratuit / Premium (affiché dans l'appli et sur l'accueil). */
+/** Lignes du comparatif Gratuit / Premium (affiché dans l'appli). */
 export const COMPARATIF: [string, string, string][] = [
-  ['Likes', `${LIMITES.gratuit.likes} / ${LIMITES.gratuit.fenetreHeures} h`, 'Illimités'],
-  ['Tartes aux fraises', `${LIMITES.gratuit.tartesParJour} / jour`, `${LIMITES.premium.tartesParJour} / jour`],
-  ['Matchs et messages', 'Illimités', 'Illimités'],
+  ['Likes', `${LIMITES.gratuit.likes} / jour`, 'Illimités'],
   ['Qui vous a liké', 'Flouté', 'En clair'],
-  ['Retour arrière', '—', 'Illimité'],
+  ['Tartes aux fraises', `${LIMITES.gratuit.tartesParJour} / jour`, `${LIMITES.premium.tartesParJour} / jour`],
+  ['Retour arrière', '—', 'Oui'],
   ['Boost', '—', `${LIMITES.premium.boostsParMois} / mois`],
-  ['Mode fantôme', '—', 'Inclus'],
+  ['Sorties partagées par vos matchs', '—', 'Oui'],
+  ['Messages avec vos matchs', 'Oui', 'Oui'],
 ]
 
 export const euros = (centimes: number) =>
@@ -77,6 +74,13 @@ export const euros = (centimes: number) =>
 
 export const PRIX_MOIS = euros(PRIX.premium['1m'])
 
+/**
+ * Conditions du mois offert, affichées avant toute souscription (accueil, fenêtre d'abonnement, appli).
+ * Dans l'appli des stores, le moyen de paiement est celui du compte Apple ou Google.
+ */
+export const CONDITIONS_ESSAI =
+  `Un moyen de paiement est demandé à la souscription (carte bancaire, ou votre compte Apple ou Google dans l’appli). Rien n’est prélevé pendant le mois offert. Sans résiliation avant la fin de ce mois, l’abonnement devient payant : ${euros(PRIX.premium['1m'])} par mois, sans engagement. Nous vous prévenons quelques jours avant.`
+
 /** Phrase de FAQ générée depuis la grille, pour ne jamais se contredire. */
 export const resumeTarifs = () =>
-  `Oui. QUTE est gratuit : ${LIMITES.gratuit.likes} likes toutes les ${LIMITES.gratuit.fenetreHeures} heures, ${LIMITES.gratuit.tartesParJour} tarte aux fraises par jour, matchs et messages illimités. ${OFFRE.nom} lève les limites pour ${PRIX_MOIS} par mois, sans engagement, et le premier mois est offert. Pour un couple, un seul abonnement suffit.`
+  `Oui. QUTE est gratuit : ${LIMITES.gratuit.likes} likes par jour, ${LIMITES.gratuit.tartesParJour} tarte aux fraises par jour et des messages illimités avec vos matchs. ${OFFRE.nom} lève les limites pour ${PRIX_MOIS} par mois, sans engagement, et le premier mois est offert : un moyen de paiement est demandé, rien n’est prélevé pendant ce mois, puis l’abonnement devient payant sauf résiliation. Pour un couple, un seul abonnement suffit.`
