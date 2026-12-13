@@ -14,11 +14,12 @@ import { viteSingleFile } from 'vite-plugin-singlefile'
 import { VitePWA } from 'vite-plugin-pwa'
 
 // Deux pages : la page d'accueil (/) et l'appli (/app/).
-// `vite build --mode single` produit l'appli seule en un fichier HTML (aperçu partageable).
+// `vite build --mode single` produit l'appli seule en un fichier HTML (aperçu partageable) ;
+// `--mode single-accueil` fait de même pour la page d'accueil.
 export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
-    mode === 'single'
+    mode === 'single' || mode === 'single-accueil'
       ? viteSingleFile()
       : VitePWA({
           registerType: 'autoUpdate',
@@ -57,10 +58,10 @@ export default defineConfig(({ mode }) => ({
   ],
   build: {
     target: 'es2022',
-    cssCodeSplit: mode !== 'single',
-    outDir: mode === 'single' ? 'dist-single' : 'dist',
+    cssCodeSplit: !mode.startsWith('single'),
+    outDir: mode === 'single' ? 'dist-single' : mode === 'single-accueil' ? 'dist-single-accueil' : 'dist',
     rollupOptions: {
-      input: mode === 'single' ? resolve(__dirname, 'app/index.html') : { accueil: resolve(__dirname, 'index.html'), app: resolve(__dirname, 'app/index.html'), boutique: resolve(__dirname, 'boutique/index.html'), admin: resolve(__dirname, 'admin/index.html'), ...entreesLegales, ...entreesBlog },
+      input: mode === 'single' ? resolve(__dirname, 'app/index.html') : mode === 'single-accueil' ? resolve(__dirname, 'index.html') : { accueil: resolve(__dirname, 'index.html'), app: resolve(__dirname, 'app/index.html'), boutique: resolve(__dirname, 'boutique/index.html'), admin: resolve(__dirname, 'admin/index.html'), ...entreesLegales, ...entreesBlog },
     },
   },
 }))
